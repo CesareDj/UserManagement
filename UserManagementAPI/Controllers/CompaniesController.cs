@@ -3,75 +3,56 @@ using UserManagementAPI.DTOs;
 using UserManagementAPI.Models;
 using UserManagementAPI.Services;
 
-namespace UserManagementAPI.Controllers
+namespace UserManagementAPI.Controllers;
+
+[ApiController]
+[Route("[controller]")]
+public class CompaniesController(ICompanyService companyService) : ControllerBase
 {
-    [ApiController]
-    [Route("[controller]")]
-    public class CompaniesController(ICompanyService companyService) : ControllerBase
+    private readonly ICompanyService _companyService = companyService;
+
+    // GET: api/Companies
+    [HttpGet]
+    public IAsyncEnumerable<CompanyResponse> GetCompaniesAsync() => _companyService.GetCompaniesAsync();
+
+    // GET: api/Companies/5
+    [HttpGet("{id}")]
+    public async Task<ActionResult<CompanyResponse>> GetCompanyAsync(int id)
     {
-        private readonly ICompanyService _companyService = companyService;
+        CompanyResponse? company = await _companyService.GetCompanyAsync(id).ConfigureAwait(false);
 
-        // GET: api/Companies
-        [HttpGet]
-        public IAsyncEnumerable<CompanyResponse> GetCompaniesAsync()
+        return company == null ? (ActionResult<CompanyResponse>)NotFound() : (ActionResult<CompanyResponse>)company;
+    }
+
+    // POST: api/Companies
+    [HttpPost]
+    public async Task<ActionResult<Company>> PostCompanyAsync(Company company)
+    {
+        Company createdCompany = await _companyService.CreateCompanyAsync(company).ConfigureAwait(false);
+
+        return CreatedAtAction(nameof(GetCompanyAsync), new { id = createdCompany.Id }, createdCompany);
+    }
+
+    // PUT: api/Companies
+    [HttpPut]
+    public async Task<IActionResult> PutCompanyAsync(Company company)
+    {
+        if (company == null || company.Id <= 0)
         {
-            return _companyService.GetCompaniesAsync();
+            return BadRequest();
         }
 
-        // GET: api/Companies/5
-        [HttpGet("{id}")]
-        public async Task<ActionResult<CompanyResponse>> GetCompanyAsync(int id)
-        {
-            var company = await _companyService.GetCompanyAsync(id);
+        Company? updatedCompany = await _companyService.UpdateCompanyAsync(company).ConfigureAwait(false);
 
-            if (company == null)
-            {
-                return NotFound();
-            }
+        return updatedCompany == null ? NotFound() : NoContent();
+    }
 
-            return company;
-        }
+    // DELETE: api/Companies/5
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteCompanyAsync(int id)
+    {
+        Company? company = await _companyService.DeleteCompanyAsync(id).ConfigureAwait(false);
 
-        // POST: api/Companies
-        [HttpPost]
-        public async Task<ActionResult<Company>> PostCompanyAsync(Company company)
-        {
-            var createdCompany = await _companyService.CreateCompanyAsync(company);
-
-            return CreatedAtAction(nameof(GetCompanyAsync), new { id = createdCompany.Id }, createdCompany);
-        }
-
-        // PUT: api/Companies
-        [HttpPut]
-        public async Task<IActionResult> PutCompanyAsync(Company company)
-        {
-            if (company == null || company.Id <= 0)
-            {
-                return BadRequest();
-            }
-
-            var updatedCompany = await _companyService.UpdateCompanyAsync(company);
-
-            if (updatedCompany == null)
-            {
-                return NotFound();
-            }
-
-            return NoContent();
-        }
-
-        // DELETE: api/Companies/5
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteCompanyAsync(int id)
-        {
-            var company = await _companyService.DeleteCompanyAsync(id);
-
-            if (company == null)
-            {
-                return NotFound();
-            }
-
-            return NoContent();
-        }
+        return company == null ? NotFound() : NoContent();
     }
 }

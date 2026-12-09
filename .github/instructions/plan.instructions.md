@@ -51,10 +51,13 @@ Cada punto de `§XXXN.1` dice cómo se aplica, en la línea de riesgo, peso y fi
 **Riesgo, peso, vía y ficheros:** bajo · 1 · vía directa · `Services\ValidationService.cs`
 ```
 
-`vía directa` = lo aplica el analista y **no tiene tarea** en `docs\tareas\`; eso es correcto, no
-un olvido. `vía tarea` = lo aplica el ejecutor y su tarea existe. El criterio está en
-`docs\flujo-de-trabajo.md`. No se añade una columna a las tablas de §1: `tools\update-progress.ps1`
-cuenta las columnas desde el final y se rompería.
+`vía directa` = lo aplica el analista y su ficha **nace ya archivada** en
+`docs\tareas\finalizadas\`; mientras el punto está pendiente no hay fichero, porque un fichero
+abierto sería una orden para el ejecutor. `vía tarea` = lo aplica el ejecutor: su tarea nace en
+`docs\tareas\` y se archiva al cerrarla. **Todo punto acaba con su ficha**, sea cual sea la vía; lo que
+cambia es quién la escribe y cuándo. El criterio está en `docs\flujo-de-trabajo.md`. No se añade una
+columna a las tablas de §1: `tools\update-progress.ps1` cuenta las columnas desde el final y se
+rompería.
 
 ## Identificadores
 

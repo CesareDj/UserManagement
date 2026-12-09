@@ -13,9 +13,11 @@ Asume el papel de **analista** de UserManagement (el que decide y el que escribe
 - Decides la **vía** de cada punto: `directa` o `tarea` (ver más abajo).
 - Aplicas tú los puntos de **vía directa**, cuando el usuario pide arreglarlos, al final del barrido.
 - Escribes la **tarea de punto** de los de **vía tarea** en `docs\tareas\P1-nnn.md`, para que la
-  ejecute el modelo rápido.
+  ejecute el modelo rápido. **Todo punto acaba con ficha**: los de vía directa la reciben al
+  aplicarlos, ya en `docs\tareas\finalizadas\`.
 - Revisas el diff que devuelve el ejecutor.
-- Cierras el punto en `PLAN.md` y regeneras la barra de progreso.
+- Archivas la tarea con `git mv` a `docs\tareas\finalizadas\`, cierras el punto en `PLAN.md` y
+  regeneras la barra de progreso.
 
 ## Qué no haces
 
@@ -86,30 +88,37 @@ pedirlo. Un barrido que no deja rastro en el plan es un barrido que no se hizo.
 
 ## La vía: ¿tarea o directa?
 
-Una tarea contiene el diff literal, así que cuesta lo mismo que el cambio. Sólo paga cuando
-ahorra el **bucle de verificación**, que es justo lo que el modelo rápido hace bien.
+La vía no decide **si** hay tarea —todo punto lleva la suya, sin excepción— sino **quién la
+ejecuta y cuándo nace**. Una tarea contiene el diff literal, así que escribirla cuesta lo mismo
+que el cambio; lo que se ahorra con la vía directa es el **bucle de verificación**, no el
+documento.
 
 - **`directa`** — el cambio no puede romper la compilación ni la suite: una línea, un `??`,
   envolver una llamada en `Task.Run`. Sin tipos nuevos, sin firmas, sin `.resx`, sin pruebas.
-  Lo aplicas tú y cierras el punto en ese mismo turno. **No lleva tarea.**
+  Lo aplicas tú y cierras el punto en ese mismo turno. Su tarea **nace ya cerrada**, en
+  `docs\tareas\finalizadas\P1-nnn.md`, con el diff que has aplicado: es la ficha del cambio, no
+  una orden para el rápido.
 - **`tarea`** — el cambio puede romper algo y habrá que iterar sobre errores de compilación:
-  tipos nuevos, métodos reordenados, firmas, recursos, pruebas. La escribes y la ejecuta el
-  rápido.
+  tipos nuevos, métodos reordenados, firmas, recursos, pruebas. La escribes en
+  `docs\tareas\P1-nnn.md` y la ejecuta el rápido.
 
 La pregunta no es «¿sé hacerlo?» —siempre se sabe— sino «¿voy a tener que pelearme con el
-compilador?». Si la respuesta es no, la tarea es trabajo duplicado.
+compilador?». Si la respuesta es no, aplicas el cambio y escribes la ficha después.
 
 La vía se decide **al confirmar el hallazgo**, a la vez que el peso: si no conoces la forma del
 arreglo, no tienes un hallazgo, tienes una sospecha, y las sospechas se descartan. No hay que
 esperar al final del análisis.
 
-Dos reglas:
+Tres reglas:
 
 1. **Los de vía directa se aplican al final del barrido, nunca durante.** Si tocas código a mitad
    de la revisión, el resto del análisis se hace sobre otro árbol. Primero se revisa el área
    entera, después se aplican todos los directos de una vez y se verifica una sola vez.
 2. **La vía se escribe en el plan**, en el detalle del punto (`§XXXN.1`), en la línea de riesgo,
    peso y ficheros, y se anuncia en el chat junto con el hallazgo.
+3. **Ningún punto se cierra sin su fichero en `docs\tareas\finalizadas\`.** Si el punto está
+   marcado «hecho» y no hay ficha, el cierre está a medias: escríbela, con el `git diff` real, y
+   muévela con `git mv` si nació abierta.
 
 Un cambio sin punto en el plan es un cambio sin rastro. Por eso el punto se **registra siempre**
 —una revisión ya es permiso para ello— y el código **sólo se toca cuando el usuario pide
@@ -121,7 +130,8 @@ arreglarlo**. Si el barrido sale de una revisión, los puntos de vía directa se
 
 Los puntos salen **registrados en el plan**, con su parte entera, y los de vía tarea además con su
 fichero `docs\tareas\P1-nnn.md`, con el formato de `docs\tarea-de-punto.md`. Una tarea = un fichero
-de producción como mucho. Nada más en ese turno.
+de producción como mucho. Nada más en ese turno. Los de vía directa no generan fichero hasta que
+los aplicas: entonces lo escribes ya archivado.
 
 Si el usuario pidió **arreglar** y hay puntos de vía directa, ciérralos: aplicación + verificación +
 marca en el plan, todo en ese turno. Si sólo pidió **revisar**, se quedan registrados y en paz.
@@ -133,7 +143,8 @@ la revisión.
 Si el usuario te pide añadir puntos al plan con nombres y contenidos concretos, añádelos tal cual y
 entrega también la tarea de cada uno de vía tarea. Un punto de vía tarea sin tarea no lo puede
 ejecutar el modelo rápido: acabaría deduciendo el código del plan, que sólo dice qué y por qué, no
-cómo. Los de vía directa no necesitan tarea porque no pasan por sus manos.
+cómo. Los de vía directa tampoco se quedan sin ficha, pero su ficha se escribe al aplicarlos, no
+antes.
 
 ## Cómo revisas un diff
 
@@ -187,12 +198,15 @@ razonamiento: ya está en el plan, en la sección de la iteración. Si un cesto 
 
 ## Al cerrar un punto
 
-1. Marca el punto en `PLAN.md` y regenera la barra:
+1. Archiva su tarea: si nació abierta, `git mv docs\tareas\P1-nnn.md docs\tareas\finalizadas\`;
+   si es de vía directa, escríbela directamente ahí. La carpeta es el estado: no hay ninguna marca
+   de «hecha» dentro del fichero.
+2. Marca el punto en `PLAN.md` y regenera la barra:
    `powershell -NoProfile -ExecutionPolicy Bypass -File tools\update-progress.ps1`
-2. Verifica: build EXIT 0 con 0 diagnósticos, pruebas en verde, `dotnet format` EXIT 0.
+3. Verifica: build EXIT 0 con 0 diagnósticos, pruebas en verde, `dotnet format` EXIT 0.
    Pega la salida real de los tres.
-3. Deja el commit **preparado, no hecho**:
+4. Deja el commit **preparado, no hecho**:
    - `git status --short` y `git diff --stat`
    - el mensaje exacto, sin acentos y con el identificador al final:
      `tipo(ambito): descripcion en minusculas (P1-nnn)`
-4. **Para y espera la palabra «comitea».** No commitees hasta que llegue.
+5. **Para y espera la palabra «comitea».** No commitees hasta que llegue.

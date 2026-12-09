@@ -108,9 +108,9 @@ lectura y escritura que necesita, y entonces da igual cómo esté el permiso.
 | Decidir *si* hay que cambiar algo | lento | es juicio, no ejecución |
 | Elegir entre dos diseños | lento | requiere sopesar el repo entero |
 | Decidir la **vía** del punto | lento | es juicio: depende de si el cambio puede romper algo |
-| Escribir la tarea | lento | es el contrato del trabajo |
+| Escribir la tarea | lento | es el contrato (vía tarea) o la ficha del cambio (vía directa) |
 | Escribir el código de un punto de vía **tarea** | rápido | mecánico si la tarea está bien |
-| Escribir el código de un punto de vía **directa** | lento | la tarea costaría lo mismo que el cambio |
+| Escribir el código de un punto de vía **directa** | lento | no hay bucle que ahorrar; la ficha se escribe después |
 | Ejecutar build / test / format | rápido; el analista en vía directa | mecánico |
 | Revisar el diff resultante | lento | es juicio otra vez |
 | Marcar el punto en `PLAN.md` | lento | el plan es del usuario |
@@ -119,33 +119,37 @@ lectura y escritura que necesita, y entonces da igual cómo esté el permiso.
 
 ## La vía: ¿tarea o directa?
 
-No todos los puntos necesitan tarea. Una tarea contiene el diff literal, así que **cuesta lo
-mismo que el cambio**: escribirla y aplicarla es escribir el código dos veces. Sólo paga cuando
-ahorra algo más que la escritura: el **bucle de verificación**.
+La vía no decide **si** hay tarea —todo punto lleva la suya— sino **quién la ejecuta y cuándo
+nace**. Una tarea contiene el diff literal, así que escribirla cuesta lo mismo que el cambio: lo
+que se ahorra con la vía directa es el **bucle de verificación**, no el documento.
 
-| Vía | Cuándo | Quién la aplica |
-|---|---|---|
-| **directa** | el cambio no puede romper la compilación ni la suite: una línea, un `??`, envolver una llamada en `Task.Run`. Sin tipos nuevos, sin firmas, sin `.resx`, sin pruebas | el analista, al cerrar el barrido |
-| **tarea** | el cambio puede romper algo y habrá que iterar sobre errores: tipos nuevos, métodos reordenados, firmas, recursos, pruebas | el ejecutor |
+| Vía | Cuándo | Quién la aplica | Dónde nace su tarea |
+|---|---|---|---|
+| **directa** | el cambio no puede romper la compilación ni la suite: una línea, un `??`, envolver una llamada en `Task.Run`. Sin tipos nuevos, sin firmas, sin `.resx`, sin pruebas | el analista, al cerrar el barrido | ya en `docs\tareas\finalizadas\`, con el diff aplicado |
+| **tarea** | el cambio puede romper algo y habrá que iterar sobre errores: tipos nuevos, métodos reordenados, firmas, recursos, pruebas | el ejecutor | en `docs\tareas\`, y se archiva al cerrarla |
 
 La pregunta no es «¿sé hacerlo?» —siempre se sabe— sino «¿voy a tener que pelearme con el
-compilador?». Si la respuesta es que no, la tarea es trabajo duplicado.
+compilador?». Si la respuesta es que no, el analista aplica el cambio y escribe la ficha después.
 
 **La vía se decide al confirmar el hallazgo, no al terminar la tarea.** No hace falta esperar al
 final del análisis: en el momento en que el defecto está confirmado ya se conoce la forma del
 arreglo. Si no se conoce, no es un hallazgo, es una sospecha, y las sospechas se descartan, no se
 escriben. Así que la vía se decide a la vez que el peso, con el mismo dato delante.
 
-Tres reglas que la sostienen:
+Cuatro reglas que la sostienen:
 
-1. **Un punto de vía directa no lleva tarea.** Nunca. Si lo vas a aplicar tú, escribirla es
-   escribir el cambio dos veces.
+1. **La tarea de un punto de vía directa nace cerrada.** Se escribe cuando el cambio ya está
+   aplicado y verificado, y va directa a `docs\tareas\finalizadas\`. Nunca al nivel superior: un
+   fichero abierto es una orden, y esa orden no es del ejecutor.
 2. **Se aplica al final del barrido, nunca durante.** Si el analista toca código mientras sigue
    revisando, el resto del análisis se hace sobre otro árbol. Primero se revisa el área entera y
    se decide la vía de cada hallazgo; después se aplican los directos de una vez y se verifica
    una sola vez.
 3. **La vía se escribe en el plan**, en el detalle del punto (`§XXXN.1`), en la línea de riesgo,
    peso y ficheros. Así el ejecutor ve de un vistazo qué puntos no son suyos.
+4. **La carpeta es el estado.** Al cerrar un punto de vía tarea, `git mv` del fichero a
+   `docs\tareas\finalizadas\`. No hay ninguna marca de «hecha» dentro de la tarea, y el ejecutor
+   no ve lo que está archivado.
 
 Un cambio sin punto en el plan es un cambio sin rastro: la vía directa **sólo se aplica si en ese
 mismo mensaje hay permiso para escribir `PLAN.md`**. Si el usuario sólo pidió «busca cosas», el
@@ -161,11 +165,12 @@ analista se ahorra pedir su propio trabajo».
    lo que haga falta, razona y, por cada hallazgo que confirma, decide **peso y vía** en el mismo
    momento. Un hallazgo sin vía no está terminado.
 2. **Cierre de los puntos de vía directa**, si los hay. El analista los aplica de una vez —nunca a
-   mitad del barrido—, corre la verificación una sola vez y los marca en `PLAN.md`. No llevan
-   tarea, así que el ejecutor no los ve ni los busca.
+   mitad del barrido—, corre la verificación una sola vez, los marca en `PLAN.md` y escribe su
+   tarea ya archivada en `docs\tareas\finalizadas\`: es la ficha del cambio, no una orden.
 3. **Guardar la tarea** de los puntos de vía **tarea**: `docs\tareas\P1-nnn.md`. **El nombre del
    fichero es el identificador del punto**, así que el plan y la tarea se encuentran solos, sin
-   índice. Si el hilo se recorta, la tarea sobrevive en disco.
+   índice. Si el hilo se recorta, la tarea sobrevive en disco. Cuando el punto se cierra,
+   `git mv` a `docs\tareas\finalizadas\`.
 4. **Preflight antes de programar.** `tools\preflight.ps1 -Files <los de la tarea>` comprueba
    que esos ficheros están limpios en git. Si dice `[ALTO]`, `git stash push -u -- <fichero>`
    (o commitear, con permiso). El motivo no es la limpieza por la limpieza: es que **el diff
@@ -208,10 +213,10 @@ Si al ejecutor se le dice «he metido puntos nuevos en el plan, ejecútalos», t
 el código del plan, y saldrá una versión distinta de la acordada. Por eso el agente
 `.github\agents\programador.agent.md` le prohíbe deducir tareas y le manda pedirla.
 
-Consecuencia práctica: **cada punto de vía tarea necesita su tarea antes de programarse**. Si el
-analista añade varios puntos de golpe, escribe una tarea por cada punto de vía tarea en
-`docs\tareas\P1-nnn.md`, y luego se van pasando de una en una. Los de vía directa no llevan tarea
-porque no pasan por el ejecutor: los cierra el analista.
+Consecuencia práctica: **cada punto necesita su tarea**. Los de vía tarea, antes de programarse, en
+`docs\tareas\P1-nnn.md`; los de vía directa, después de aplicarse, en
+`docs\tareas\finalizadas\P1-nnn.md`. Si el analista añade varios puntos de golpe, escribe todas sus
+tareas y luego se van pasando de una en una.
 
 Y la consecuencia para el usuario, que es la que de verdad ahorra ruido: **el plan es cosa de dos,
 el analista y él**. Al ejecutor no se le habla del plan; se le habla de tareas. No necesita saber
@@ -228,10 +233,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\tareas.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\tareas.ps1 -Pendientes
 ```
 
-Saca una línea por tarea con su estado —`hecha`, `PENDIENTE` o `sin plan`—, avisa de las tareas
-huérfanas (las que no tienen punto en el plan, o al revés) y termina con
+Saca una línea por tarea con su estado —`PENDIENTE`, `hecha`, `FINALIZADA` o `sin plan`—, avisa de
+las incoherencias (una abierta cuyo punto ya está hecho, una archivada cuyo punto sigue pendiente, o
+una tarea sin punto en el plan) y termina con
 `Siguiente: P1-nnn  ->  docs\tareas\P1-nnn.md`. El ejecutor abre ese fichero y para. El usuario
 no tiene que leer nada ni elegir nada.
+
+Sin modificador sólo salen las **abiertas**: lo que está en `finalizadas\` no se lista y no se
+ejecuta. `-Todas` las añade, para revisarlas o volcarlas a JIRA.
 
 **Y no tiene que recordar ningún identificador.** Cualquiera de estas frases es la misma orden:
 «ejecuta las tareas pendientes», «ejecuta las tareas que te he puesto», «revisa el plan y ejecuta
@@ -259,7 +268,9 @@ mucho mejor apuntar a algo:
   forma más rápida de que implemente una versión distinta de la acordada.
 - **El analista no implementa puntos de vía tarea.** Si empieza a escribir el código de una tarea,
   se pierde la ventaja: eso lo escribe el rápido. La única excepción son los puntos de **vía
-  directa**, que no llevan tarea y cierra él, al final del barrido y de una sola vez.
+  directa**, que cierra él, al final del barrido y de una sola vez.
+- **Nada se cierra sin tarea.** Un punto cerrado deja su fichero en `docs\tareas\finalizadas\`, sea
+  cual sea la vía. Si no está, el punto no está cerrado, por mucho que el plan diga «hecho».
 - **Nada de "está todo bien" sin pegar la salida.** Vale para los dos modelos.
 - **El permiso de commit no se hereda.** Ni entre turnos ni entre modelos. La única palabra que
   autoriza es «comitea», y vale sólo para el turno en que se escribe: «hazlo», «adelante»,
@@ -278,8 +289,8 @@ mucho mejor apuntar a algo:
 ## Frases que evitan el 80 % de los problemas
 
 - «Si no hay nada real, dilo y para.» — corta la invención de hallazgos de relleno.
-- «¿Este cambio puede romper la compilación? Si no, no lleva tarea.» — decide la vía sin darle
-  vueltas.
+- «¿Este cambio puede romper la compilación? Si no, lo aplicas tú y escribes la ficha al cerrar.»
+  — decide la vía sin darle vueltas.
 - «Pega la salida real de la verificación.» — corta el "hecho" sin comprobar.
 - «Toca solo los ficheros de la tarea.» — corta el reformateo accidental.
 - «Si algo no encaja, para y repórtalo con la línea exacta.» — corta la improvisación.

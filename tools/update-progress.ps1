@@ -145,8 +145,9 @@ function Get-PlanRows {
     .SYNOPSIS
         Extrae las filas de las tablas del apartado 1 del plan.
     .DESCRIPTION
-        Cada fila tiene la forma «| ID | Bloque | Ítem | Riesgo | … | Peso | Estado | Commit |»;
+        Cada fila tiene la forma «| ID | Prioridad | Ítem | Riesgo | … | Peso | Estado | Commit |»;
         Peso, Estado y Commit van las tres últimas y antes caben columnas (p. ej. «Esfuerzo»).
+        El bloque no es una columna: sale del prefijo del identificador («P1-7» → «P1»).
         Las filas descartadas (peso «—») se marcan con la marca de descarte.
     #>
     param([string] $Texto)
@@ -174,7 +175,7 @@ function Get-PlanRows {
         $filas.Add([pscustomobject]@{
             Id = $id
             Parte = $tabla
-            Bloque = ($celdas[2].Trim() -replace '\*', '')
+            Bloque = ($id -split '-')[0]
             Peso = $celdas[$celdas.Count - 4].Trim()
             Estado = $celdas[$celdas.Count - 3].Trim()
         })
@@ -359,12 +360,20 @@ function Get-ProgressBlock {
             $datos.PuntosHechos + ' de ' + $datos.Puntos + ' puntos')
     }
 
+    if ($descartes.Count -gt 0) {
+        $fraseDescartes = '**Descartes (decisión del usuario):** el plan recoge **sólo mejoras de código**, sin ' +
+            'cambiar el comportamiento de la aplicación. Quedan fuera: ' + $listaDescartes + '. ' +
+            'Su peso no computa, así que el porcentaje mide el trabajo que queda por hacer. '
+    }
+    else {
+        $fraseDescartes = '**Alcance (decisión del usuario):** el plan recoge **sólo mejoras de código**, sin ' +
+            'cambiar el comportamiento de la aplicación, así que el porcentaje mide el trabajo que queda por hacer. '
+    }
+
     $prosa = 'El avance se mide por **peso** (esfuerzo relativo), no por número de puntos. ' +
         'Fuente de verdad: ' + (Get-TextoTablas -Cantidad $Partes.Count) +
         ' (columnas **Peso** y **Estado**). ' +
-        '**Descartes (decisión del usuario):** el plan recoge **sólo mejoras de código**, sin cambiar ' +
-        'el comportamiento de la aplicación. Quedan fuera: ' + $listaDescartes + '. ' +
-        'Su peso no computa, así que el porcentaje mide el trabajo que queda por hacer. ' +
+        $fraseDescartes +
         '**Por iteración:** ' + ($resumenIteraciones -join '; ') + '.'
 
     foreach ($linea in (Get-WrappedLines -Texto $prosa -Ancho $AnchoTexto)) {

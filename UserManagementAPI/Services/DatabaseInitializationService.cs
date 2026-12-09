@@ -1,43 +1,42 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using UserManagementAPI.DTOs;
 
-namespace UserManagementAPI.Services
+namespace UserManagementAPI.Services;
+
+public class DatabaseInitializationService(IUserService userService, IWebHostEnvironment env) : IDatabaseInitializationService
 {
-    public class DatabaseInitializationService(IUserService userService, IWebHostEnvironment env) : IDatabaseInitializationService
+    private readonly IUserService _userService = userService;
+    private readonly IWebHostEnvironment _env = env;
+
+    async Task IDatabaseInitializationService.InitializeAsync()
     {
-        private readonly IUserService _userService = userService;
-        private readonly IWebHostEnvironment _env = env;
+        string jsonFilePath = Path.Combine(_env.ContentRootPath, "Data", "Users.json");
 
-        async Task IDatabaseInitializationService.InitializeAsync()
+        if (File.Exists(jsonFilePath))
         {
-            string jsonFilePath = Path.Combine(_env.ContentRootPath, "Data", "Users.json");
+            bool anyUserExists = await _userService.AnyUserExistsAsync().ConfigureAwait(false);
 
-            if (File.Exists(jsonFilePath))
+            if (!anyUserExists)
             {
-                bool anyUserExists = await _userService.AnyUserExistsAsync();
+                List<UserDto> users = JsonConvert.DeserializeObject<List<UserDto>>(await File.ReadAllTextAsync(jsonFilePath).ConfigureAwait(false)) ?? [];
 
-                if (!anyUserExists)
+                if (users.Count > 0)
                 {
-                    List<UserDto> users = JsonConvert.DeserializeObject<List<UserDto>>(await File.ReadAllTextAsync(jsonFilePath)) ?? [];
-
-                    if (users.Count > 0)
-                    {
-                        await _userService.CreateUsersAsync(users);
-                    }
-                    else
-                    {
-                        Console.WriteLine("El contenido del archivo Users.json no se pudo deserializar a una lista de UserDto o está vacío.");
-                    }
+                    _ = await _userService.CreateUsersAsync(users).ConfigureAwait(false);
                 }
                 else
                 {
-                    Console.WriteLine("Ya existen usuarios en la base de datos. No se inicializarán datos.");
+                    Console.WriteLine("El contenido del archivo Users.json no se pudo deserializar a una lista de UserDto o está vacío.");
                 }
             }
             else
             {
-                Console.WriteLine("No se pudo encontrar el archivo Users.json en la carpeta Data.");
+                Console.WriteLine("Ya existen usuarios en la base de datos. No se inicializarán datos.");
             }
+        }
+        else
+        {
+            Console.WriteLine("No se pudo encontrar el archivo Users.json en la carpeta Data.");
         }
     }
 }

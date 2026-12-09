@@ -13,10 +13,14 @@ Aplica **solo** lo que dice una tarea. Una tarea, una tanda.
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\tareas.ps1 -Pendientes
 ```
 
-Saca la lista de tareas de `docs\tareas\`, cruzada con el estado de `PLAN.md`, y termina con
-`Siguiente: P1-nnn  ->  docs\tareas\P1-nnn.md`. Abre **ese** fichero y aplica **solo ese**.
-Si hay varias pendientes, haz la primera y para: las demás son otra tanda, no la tuya.
+Saca la lista de las tareas **abiertas** de `docs\tareas\`, cruzada con el estado de `PLAN.md`, y
+termina con `Siguiente: P1-nnn  ->  docs\tareas\P1-nnn.md`. Abre **ese** fichero y aplica **solo
+ese**. Si hay varias pendientes, haz la primera y para: las demás son otra tanda, no la tuya.
 Si no hay ninguna pendiente, dilo y no toques nada.
+
+`docs\tareas\finalizadas\` es el archivo de lo ya cerrado. **No la mires, no la ejecutes y no
+muevas nada de sitio**: lo que está ahí ya está aplicado y verificado, y mover ficheros es tocar
+git. La herramienta no la lista salvo con `-Todas`, y tú no usas `-Todas`.
 
 Todas estas frases significan exactamente lo mismo y se resuelven con **ese** comando, sin abrir
 `PLAN.md` para deducir nada:
@@ -39,8 +43,9 @@ sepa qué tareas hay es lo normal, no un dato que le falte.
 - No reformatees, no comentes de más, no "mejores" nada que la tarea no pida.
 - No deduzcas la tarea de `PLAN.md`: el plan dice **qué** y **por qué**, la tarea dice **cómo**.
   Si no hay tarea para el punto que te piden, pide que se escriba.
-- **Un punto de vía directa no es tuyo.** Si el plan marca el punto como «vía directa», no lleva
-  tarea a propósito: lo aplica el analista. No la escribas ni apliques el cambio por tu cuenta.
+- **Un punto de vía directa no es tuyo.** Si el plan marca el punto como «vía directa», lo aplica
+  el analista; su ficha se escribe después y vive ya en `docs\tareas\finalizadas\`, así que no te
+  va a aparecer en la lista. No la escribas ni apliques el cambio por tu cuenta.
 - Si algo de la tarea no encaja con el código real, **para** y reporta el desajuste con la
   línea exacta. No improvises la solución.
 - **El bucle está acotado.** Si al corregir un error aparece otro y el número de errores no baja,
@@ -58,7 +63,8 @@ El ejecutor no escribe en git. Nada de `commit`, `add`, `stash`, `reset`, `check
 `tag`, `push` ni `--amend`; tampoco los atajos `--no-verify`, `--force` o `-f`. El árbol se queda
 como está, con los cambios sin comitear: **el commit lo decide el usuario y lo hace el analista**.
 El único git que se ejecuta es el que corre por dentro de `tools\preflight.ps1`, que es la
-herramienta, no una decisión tuya.
+herramienta, no una decisión tuya. Tampoco mueves tareas a `docs\tareas\finalizadas\`: al cerrar el
+punto lo hace el analista con `git mv`, para que el historial no se pierda.
 
 Que el usuario escriba «comitea» en tu turno no te autoriza: te avisa de que el commit toca, y el
 commit no es tuyo. Lo dices y paras.

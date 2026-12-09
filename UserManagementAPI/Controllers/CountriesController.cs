@@ -3,70 +3,51 @@ using UserManagementAPI.DTOs;
 using UserManagementAPI.Models;
 using UserManagementAPI.Services;
 
-namespace UserManagementAPI.Controllers
+namespace UserManagementAPI.Controllers;
+
+[ApiController]
+[Route("[controller]")]
+public class CountriesController(ICountryService countryService) : ControllerBase
 {
-    [ApiController]
-    [Route("[controller]")]
-    public class CountriesController(ICountryService countryService) : ControllerBase
+    private readonly ICountryService _countryService = countryService;
+
+    // GET: api/Countries
+    [HttpGet]
+    public IAsyncEnumerable<CountryResponse> GetCountriesAsync() => _countryService.GetCountriesAsync();
+
+    // GET: api/Countries/5
+    [HttpGet("{id}")]
+    public async Task<ActionResult<CountryResponse>> GetCountryAsync(int id)
     {
-        private readonly ICountryService _countryService = countryService;
+        CountryResponse? country = await _countryService.GetCountryAsync(id).ConfigureAwait(false);
 
-        // GET: api/Countries
-        [HttpGet]
-        public IAsyncEnumerable<CountryResponse> GetCountriesAsync()
-        {
-            return _countryService.GetCountriesAsync();
-        }
+        return country == null ? (ActionResult<CountryResponse>)NotFound() : (ActionResult<CountryResponse>)country;
+    }
 
-        // GET: api/Countries/5
-        [HttpGet("{id}")]
-        public async Task<ActionResult<CountryResponse>> GetCountryAsync(int id)
-        {
-            var country = await _countryService.GetCountryAsync(id);
+    // POST: api/Countries
+    [HttpPost]
+    public async Task<ActionResult<Country>> PostCountryAsync(Country country)
+    {
+        Country createdCountry = await _countryService.CreateCountryAsync(country).ConfigureAwait(false);
 
-            if (country == null)
-            {
-                return NotFound();
-            }
+        return CreatedAtAction(nameof(GetCountryAsync), new { id = createdCountry.Id }, createdCountry);
+    }
 
-            return country;
-        }
+    // PUT: api/Countries/5
+    [HttpPut]
+    public async Task<IActionResult> PutCountryAsync(Country country)
+    {
+        Country? updatedCountry = await _countryService.UpdateCountryAsync(country).ConfigureAwait(false);
 
-        // POST: api/Countries
-        [HttpPost]
-        public async Task<ActionResult<Country>> PostCountryAsync(Country country)
-        {
-            var createdCountry = await _countryService.CreateCountryAsync(country);
+        return updatedCountry == null ? BadRequest() : NoContent();
+    }
 
-            return CreatedAtAction(nameof(GetCountryAsync), new { id = createdCountry.Id }, createdCountry);
-        }
+    // DELETE: api/Countries/5
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteCountryAsync(int id)
+    {
+        Country? country = await _countryService.DeleteCountryAsync(id).ConfigureAwait(false);
 
-        // PUT: api/Countries/5
-        [HttpPut]
-        public async Task<IActionResult> PutCountryAsync(Country country)
-        {
-            var updatedCountry = await _countryService.UpdateCountryAsync(country);
-
-            if (updatedCountry == null)
-            {
-                return BadRequest();
-            }
-
-            return NoContent();
-        }
-
-        // DELETE: api/Countries/5
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteCountryAsync(int id)
-        {
-            var country = await _countryService.DeleteCountryAsync(id);
-
-            if (country == null)
-            {
-                return NotFound();
-            }
-
-            return NoContent();
-        }
+        return country == null ? NotFound() : NoContent();
     }
 }

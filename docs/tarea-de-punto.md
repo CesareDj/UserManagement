@@ -4,39 +4,56 @@ Una tarea es la nota que escribe el analista para que otro modelo aplique un cam
 que decidir nada**. También la lee una persona, así que si no se entiende a la primera, la tarea
 está mal escrita.
 
-## ¿Hace falta una tarea?
+## Todo punto lleva tarea; la vía dice quién la ejecuta
 
-No siempre. Una tarea contiene el diff literal, así que **cuesta lo mismo que el cambio**:
-escribirla y aplicarla es escribir el código dos veces. Sólo compensa cuando ahorra el **bucle de
-compilación**, que es justo lo que el modelo rápido hace bien.
+**Un punto sin tarea es un punto sin rastro.** Toda tarea contiene el diff literal, así que
+escribirla cuesta lo mismo que el cambio; lo que decide la vía no es si se escribe, sino **quién la
+aplica y cuándo nace**.
 
-| Vía | Cuándo | Quién la aplica |
-|---|---|---|
-| **directa** | el cambio no puede romper la compilación ni la suite: una línea, un `??`, envolver una llamada en `Task.Run`. Sin tipos nuevos, sin firmas, sin `.resx`, sin pruebas | el analista, al cerrar el barrido |
-| **tarea** | el cambio puede romper algo y habrá que iterar sobre errores: tipos nuevos, métodos reordenados, firmas, recursos, pruebas | el ejecutor |
+| Vía | Cuándo | Quién la aplica | Dónde nace su tarea |
+|---|---|---|---|
+| **directa** | el cambio no puede romper la compilación ni la suite: una línea, un `??`, envolver una llamada en `Task.Run`. Sin tipos nuevos, sin firmas, sin `.resx`, sin pruebas | el analista, al cerrar el barrido | ya en `docs\tareas\finalizadas\`, con el diff aplicado |
+| **tarea** | el cambio puede romper algo y habrá que iterar sobre errores: tipos nuevos, métodos reordenados, firmas, recursos, pruebas | el ejecutor | en `docs\tareas\`, y se archiva al cerrarla |
 
-La pregunta no es «¿sé hacerlo?» —siempre se sabe— sino «¿voy a tener que pelearme con el
-compilador?». Si la respuesta es no, **no escribas la tarea**: aplica el cambio y cierra el punto
-tú. Un punto de vía directa no lleva tarea nunca, porque escribirla sería hacer el trabajo dos
-veces.
+La pregunta de la vía no es «¿sé hacerlo?» —siempre se sabe— sino «¿voy a tener que pelearme con el
+compilador?». Si la respuesta es no, el analista aplica el cambio y escribe la tarea **después**,
+como registro: no hay bucle que ahorrar, pero sí algo que dejar por escrito.
+
+La tarea de un punto de vía directa **no es un contrato para el ejecutor**, es la ficha del cambio:
+qué se tocó, con qué diff y con qué verificación. Por eso se escribe cuando ya está aplicada y no
+antes: mientras el punto siga sin aplicar no hay nada que registrar, y un fichero abierto en
+`docs\tareas\` sería una orden que el ejecutor no debe cumplir.
 
 La vía se decide al confirmar el hallazgo, a la vez que el peso, no al terminar la tarea. El
 detalle del bucle está en `docs\flujo-de-trabajo.md`.
 
 ## Dónde van y cómo se llaman
 
-`docs\tareas\P1-nnn.md`, donde `nnn` es el número del punto del plan.
+El nombre del fichero **es** el identificador del punto: `P1-nnn.md`, donde `nnn` es el número del
+punto del plan. Así el plan y la tarea se encuentran solos, sin que nadie tenga que decir cuál es
+cuál ni mantener una lista aparte.
 
-El nombre del fichero **es** el identificador del punto. Así el plan y la tarea se encuentran
-solos: el punto `P1-324` del plan tiene su tarea en `docs\tareas\P1-324.md`, sin que nadie tenga
-que decir cuál es cuál ni mantener una lista aparte.
+La **carpeta es el estado**, y no hay ninguna marca de «hecha» dentro del fichero:
+
+```
+docs\tareas\P1-324.md               <- abierta: se puede ejecutar
+docs\tareas\finalizadas\P1-324.md   <- cerrada: archivo, no se ejecuta nunca
+```
+
+Al cerrar un punto, el analista mueve el fichero con `git mv`, para que el historial no se pierda.
+El ejecutor nunca mueve nada: no toca git.
 
 `tools\tareas.ps1` lista las que hay, cruzadas con el estado del plan:
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\tareas.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\tareas.ps1 -Pendientes
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\tareas.ps1 -Todas
 ```
+
+Sin modificador sólo salen las abiertas, que son las únicas ejecutables; `-Todas` añade las
+archivadas. Y si el plan y la carpeta no dicen lo mismo —una abierta cuyo punto ya está hecho, o una
+archivada cuyo punto sigue pendiente—, la herramienta lo dice en voz alta.
 
 ## Cómo se lee
 

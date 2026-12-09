@@ -1,7 +1,6 @@
-﻿namespace UserManagementAPI.Services
+﻿namespace UserManagementAPI.Services;
+
+public interface IDatabaseInitializationService
 {
-    public interface IDatabaseInitializationService
-    {
-        Task InitializeAsync();
-    }
+    public Task InitializeAsync();
 }

@@ -1,72 +1,53 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using UserManagementAPI.DTOs;
 using UserManagementAPI.Models;
 using UserManagementAPI.Services;
 
-namespace UserManagementAPI.Controllers
+namespace UserManagementAPI.Controllers;
+
+[ApiController]
+[Route("[controller]")]
+public class UsersController(IUserService userService) : ControllerBase
 {
-    [ApiController]
-    [Route("[controller]")]
-    public class UsersController(IUserService userService) : ControllerBase
+    private readonly IUserService _userService = userService;
+
+    // GET: api/Users
+    [HttpGet]
+    public IAsyncEnumerable<UserResponse> GetUsersAsync() => _userService.GetUsersAsync();
+
+    // GET: api/Users/5
+    [HttpGet("{id}")]
+    public async Task<ActionResult<UserResponse>> GetUserAsync(int id)
     {
-        private readonly IUserService _userService = userService;
+        UserResponse? user = await _userService.GetUserAsync(id).ConfigureAwait(false);
 
-        // GET: api/Users
-        [HttpGet]
-        public IAsyncEnumerable<UserResponse> GetUsersAsync()
-        {
-            return _userService.GetUsersAsync();
-        }
+        return user == null ? (ActionResult<UserResponse>)NotFound() : (ActionResult<UserResponse>)user;
+    }
 
-        // GET: api/Users/5
-        [HttpGet("{id}")]
-        public async Task<ActionResult<UserResponse>> GetUserAsync(int id)
-        {
-            var user = await _userService.GetUserAsync(id);
+    // POST: api/Users
+    [HttpPost]
+    public async Task<ActionResult<User>> PostUserAsync(UserDto userDto)
+    {
+        User user = await _userService.CreateUserAsync(userDto).ConfigureAwait(false);
 
-            if (user == null)
-            {
-                return NotFound();
-            }
+        return CreatedAtAction(nameof(GetUserAsync), new { id = user.Id }, user);
+    }
 
-            return user;
-        }
+    // PUT: api/Users
+    [HttpPut]
+    public async Task<IActionResult> PutUserAsync(User user)
+    {
+        User? updatedUser = await _userService.UpdateUserAsync(user).ConfigureAwait(false);
 
-        // POST: api/Users
-        [HttpPost]
-        public async Task<ActionResult<User>> PostUserAsync(UserDto userDto)
-        {
-            var user = await _userService.CreateUserAsync(userDto);
+        return updatedUser == null ? BadRequest() : NoContent();
+    }
 
-            return CreatedAtAction(nameof(GetUserAsync), new { id = user.Id }, user);
-        }
+    // DELETE: api/Users/5
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteUserAsync(int id)
+    {
+        User? user = await _userService.DeleteUserAsync(id).ConfigureAwait(false);
 
-        // PUT: api/Users
-        [HttpPut]
-        public async Task<IActionResult> PutUserAsync(User user)
-        {
-            var updatedUser = await _userService.UpdateUserAsync(user);
-
-            if (updatedUser == null)
-            {
-                return BadRequest();
-            }
-
-            return NoContent();
-        }
-
-        // DELETE: api/Users/5
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteUserAsync(int id)
-        {
-            var user = await _userService.DeleteUserAsync(id);
-
-            if (user == null)
-            {
-                return NotFound();
-            }
-
-            return NoContent();
-        }
+        return user == null ? NotFound() : NoContent();
     }
 }

@@ -1,16 +1,15 @@
 ﻿using UserManagementAPI.DTOs;
 using UserManagementAPI.Models;
 
-namespace UserManagementAPI.Services
+namespace UserManagementAPI.Services;
+
+public interface IUserService
 {
-    public interface IUserService
-    {
-        Task<bool> AnyUserExistsAsync();
-        IAsyncEnumerable<UserResponse> GetUsersAsync();
-        Task<UserResponse?> GetUserAsync(int id);
-        Task<User> CreateUserAsync(UserDto userDto);
-        Task<List<User>> CreateUsersAsync(List<UserDto> userDtos);
-        Task<User?> UpdateUserAsync(User user);
-        Task<User?> DeleteUserAsync(int id);
-    }
+    public Task<bool> AnyUserExistsAsync();
+    public IAsyncEnumerable<UserResponse> GetUsersAsync();
+    public Task<UserResponse?> GetUserAsync(int id);
+    public Task<User> CreateUserAsync(UserDto userDto);
+    public Task<List<User>> CreateUsersAsync(List<UserDto> userDtos);
+    public Task<User?> UpdateUserAsync(User user);
+    public Task<User?> DeleteUserAsync(int id);
 }

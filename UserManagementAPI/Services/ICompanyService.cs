@@ -1,14 +1,13 @@
 ﻿using UserManagementAPI.DTOs;
 using UserManagementAPI.Models;
 
-namespace UserManagementAPI.Services
+namespace UserManagementAPI.Services;
+
+public interface ICompanyService
 {
-    public interface ICompanyService
-    {
-        IAsyncEnumerable<CompanyResponse> GetCompaniesAsync();
-        Task<CompanyResponse?> GetCompanyAsync(int id);
-        Task<Company> CreateCompanyAsync(Company company);
-        Task<Company?> UpdateCompanyAsync(Company company);
-        Task<Company?> DeleteCompanyAsync(int id);
-    }
+    public IAsyncEnumerable<CompanyResponse> GetCompaniesAsync();
+    public Task<CompanyResponse?> GetCompanyAsync(int id);
+    public Task<Company> CreateCompanyAsync(Company company);
+    public Task<Company?> UpdateCompanyAsync(Company company);
+    public Task<Company?> DeleteCompanyAsync(int id);
 }

@@ -1,14 +1,13 @@
 ﻿using UserManagementAPI.DTOs;
 using UserManagementAPI.Models;
 
-namespace UserManagementAPI.Services
+namespace UserManagementAPI.Services;
+
+public interface ICountryService
 {
-    public interface ICountryService
-    {
-        IAsyncEnumerable<CountryResponse> GetCountriesAsync();
-        Task<CountryResponse?> GetCountryAsync(int id);
-        Task<Country> CreateCountryAsync(Country country);
-        Task<Country?> UpdateCountryAsync(Country country);
-        Task<Country?> DeleteCountryAsync(int id);
-    }
+    public IAsyncEnumerable<CountryResponse> GetCountriesAsync();
+    public Task<CountryResponse?> GetCountryAsync(int id);
+    public Task<Country> CreateCountryAsync(Country country);
+    public Task<Country?> UpdateCountryAsync(Country country);
+    public Task<Country?> DeleteCountryAsync(int id);
 }

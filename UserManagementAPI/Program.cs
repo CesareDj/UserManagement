@@ -1,10 +1,10 @@
+using System.IO.Compression;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
-using System.IO.Compression;
 using UserManagementAPI.Data;
 using UserManagementAPI.Services;
 
-var builder = WebApplication.CreateBuilder(args);
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllers()
@@ -41,23 +41,23 @@ builder.Services.AddScoped<IDatabaseInitializationService, DatabaseInitializatio
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-var app = builder.Build();
+WebApplication app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    _ = app.UseSwagger();
+    _ = app.UseSwaggerUI();
 }
 
 // Apply migrations and create the database if it doesn't exist
-using (var scope = app.Services.CreateScope())
+using (IServiceScope scope = app.Services.CreateScope())
 {
-    var dbContext = scope.ServiceProvider.GetRequiredService<UserManagementDbContext>();
+    UserManagementDbContext dbContext = scope.ServiceProvider.GetRequiredService<UserManagementDbContext>();
     dbContext.Database.Migrate();
 
-    var databaseInitializationService = scope.ServiceProvider.GetRequiredService<IDatabaseInitializationService>();
-    await databaseInitializationService.InitializeAsync();
+    IDatabaseInitializationService databaseInitializationService = scope.ServiceProvider.GetRequiredService<IDatabaseInitializationService>();
+    await databaseInitializationService.InitializeAsync().ConfigureAwait(false);
 }
 
 app.UseResponseCompression();

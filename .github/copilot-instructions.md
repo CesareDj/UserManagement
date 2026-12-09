@@ -16,18 +16,19 @@ Con un agente genérico (`Agent`, `Ask`, ...) el papel se marca con la palabra `
 
 ## La vía de un punto: `tarea` o `directa`
 
-Una tarea contiene el diff literal, así que cuesta lo mismo que el cambio. Sólo compensa cuando
-ahorra el bucle de compilación, que es lo que el ejecutor hace rápido.
+Una tarea contiene el diff literal, así que cuesta lo mismo que el cambio. La vía no decide **si**
+hay tarea —todo punto lleva la suya— sino **quién la ejecuta y cuándo nace**.
 
 - **`directa`** — el cambio no puede romper la compilación ni la suite (una línea, un `??`,
   envolver una llamada en `Task.Run`; sin tipos nuevos, sin firmas, sin `.resx`, sin pruebas).
-  Lo aplica el analista y **no lleva tarea**.
+  Lo aplica el analista, y su ficha **nace ya archivada** en `docs\tareas\finalizadas\`.
 - **`tarea`** — el cambio puede romper algo y habrá que iterar sobre errores. Lo aplica el
-  ejecutor.
+  ejecutor: su tarea nace en `docs\tareas\` y se archiva al cerrarla.
 
 La decide el analista al confirmar el hallazgo, a la vez que el peso, y se escribe en el detalle
 del punto (`§XXXN.1`). Los puntos de vía directa se aplican **al final del barrido, nunca
-durante**, y se cierran en ese mismo turno. Detalle en `docs\flujo-de-trabajo.md`.
+durante**, y se cierran en ese mismo turno. **La carpeta es el estado**: cerrada = en
+`finalizadas\`, sin ninguna marca dentro del fichero. Detalle en `docs\flujo-de-trabajo.md`.
 
 ## Reglas duras — valen para los dos papeles, siempre
 
@@ -80,14 +81,18 @@ Sin los tres, el punto no está hecho.
   sólo su `§XXXN.1`; el orden de ejecución está en `§8.N`.
 - `docs\flujo-de-trabajo.md` — el bucle completo entre los dos modelos y la vía de cada punto.
 - `docs\tarea-de-punto.md` — la plantilla de tarea, cuándo hace falta y un ejemplo relleno.
-- `docs\tareas\P1-nnn.md` — las tareas. **El nombre del fichero es el identificador del punto**,
-  así que no hay índice que mantener. `tools\tareas.ps1 -Pendientes` dice cuál toca. Los puntos
-  de vía directa no tienen tarea y no aparecen aquí: eso es correcto, no un olvido.
+- `docs\tareas\P1-nnn.md` — las tareas abiertas, las únicas ejecutables. **El nombre del fichero
+  es el identificador del punto**, así que no hay índice que mantener. `tools\tareas.ps1
+  -Pendientes` dice cuál toca.
+- `docs\tareas\finalizadas\P1-nnn.md` — el archivo: tareas cerradas y fichas de los puntos de vía
+  directa. **La carpeta es el estado**, no hay marca de «hecha» dentro. No se ejecuta nada de ahí;
+  se mueve con `git mv` al cerrar el punto, para no perder el historial.
 - `.github\instructions\plan.instructions.md` — convenciones de `PLAN.md`. Se adjunta sola
   cuando el plan entra en contexto; no hace falta leerla.
 - `tools\update-progress.ps1` — regenera la barra de progreso; `-Check` verifica sin escribir.
-- `tools\tareas.ps1` — lista las tareas de `docs\tareas\` cruzadas con el estado de `PLAN.md`,
-  marca las huérfanas y dice cuál es la siguiente. `-Pendientes` filtra. No toca nada.
+- `tools\tareas.ps1` — lista las tareas abiertas de `docs\tareas\` cruzadas con el estado de
+  `PLAN.md`, marca las huérfanas y las incoherencias entre carpeta y plan, y dice cuál es la
+  siguiente. `-Pendientes` filtra; `-Todas` añade las de `finalizadas\`. No toca nada.
 - `tools\preflight.ps1` — comprueba que los ficheros de la tarea están limpios en git antes de
   programar. `-Files <rutas>`. No toca nada; sólo informa y devuelve código de salida.
 - `README.md` — arquitectura. Si añades un fichero de producción, va también ahí.
