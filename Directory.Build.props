@@ -1,0 +1,38 @@
+<Project>
+
+  <!-- Propiedades comunes a todos los proyectos de la solución.
+       Este fichero se aplica automáticamente a cada .csproj situado por debajo
+       de esta carpeta (y a los que se creen en el futuro). -->
+
+  <PropertyGroup>
+    <!-- C# 12 es el lenguaje por defecto de .NET 8; se fija de forma explícita
+         para que el compilador no cambie de versión con el SDK instalado. -->
+    <LangVersion>12.0</LangVersion>
+
+    <!-- Análisis nulo y usings implícitos en todo el código, incluidos los tests. -->
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- El estilo se comprueba en cada compilación y los avisos son errores. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <!-- P0-1 (PLAN.md 0.5): fijamos el nivel de análisis en 8.0 para que el SDK
+         no inyecte ningún "globalconfig" de analizadores adicional.
+         AnalysisLevelStyle debe coincidir con AnalysisLevel; de lo contrario el
+         SDK inyecta analysislevelstyle_all.globalconfig (116 reglas IDE en
+         "warning") y el build falla con 208 errores bajo TreatWarningsAsErrors.
+         AnalysisMode y AnalysisModeStyle se dejan sin fijar a propósito: al estar
+         vacíos, el SDK aplica su modo por defecto y no el modo "All" completo. -->
+    <AnalysisLevel>8.0</AnalysisLevel>
+    <AnalysisLevelStyle>8.0</AnalysisLevelStyle>
+
+    <!-- Red de seguridad: bloquea la inyección de globalconfig en los 13
+         targets del SDK que lo hacen (NetAnalyzers + 12 categorías +
+         CSharpCodeStyle + VisualBasicCodeStyle). Los analizadores siguen
+         activos; lo único que deja de aplicarse es el fichero globalconfig
+         que el SDK usa para subir severidades. -->
+    <SkipGlobalAnalyzerConfigForPackage>true</SkipGlobalAnalyzerConfigForPackage>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,22 @@
+<Project>
+  <!-- Central Package Management: las versiones de los paquetes se declaran aquí
+       una sola vez y los .csproj solo referencian el identificador del paquete. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
+    <PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.12.1" />
+    <PackageVersion Include="System.Management" Version="8.0.0" />
+  </ItemGroup>
+  <!-- Paquetes del proyecto de pruebas (P5-1). Son las mismas versiones que
+       genera la plantilla "dotnet new xunit" del SDK instalado, por lo que son
+       compatibles con xUnit v2 y con el runner de Visual Studio. -->
+  <ItemGroup>
+    <PackageVersion Include="coverlet.collector" Version="6.0.4" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+</Project>
