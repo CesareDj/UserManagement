@@ -8,7 +8,7 @@
   <!-- Paquetes de la API. AutoMapper 16.3.0 corrige CVE-2026-128081 y
        CVE-2026-128082; por debajo de esa versión el restore falla por NU1903. -->
   <ItemGroup>
-    <PackageVersion Include="AutoMapper" Version="16.3.0" />
+    <PackageVersion Include="AutoMapper" Version="17.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="8.0.6" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.6" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.6" />

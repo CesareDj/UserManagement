@@ -36,21 +36,21 @@
 ## Progreso
 
 ```
-██████████████████████████████████ 100 %
+███████████████████████████████░░░ 93.2 %
 ```
 
-> **100 %** — 40 de 40 de peso (21 de 21 puntos)
+> **93.2 %** — 41 de 44 de peso (22 de 24 puntos)
 
 | Bloque | Peso | Completado | Barra |
 |---|---|---|---|
-| **P1** | 40 | 40 de 40 (21/21 puntos) | ████████████████████ 100 % |
-| **Total** | 40 | 40 de 40 (21/21 puntos) | ████████████████████████████████████████ **100 %** |
+| **P1** | 44 | 41 de 44 (22/24 puntos) | ██████████████████░░ 93.2 % |
+| **Total** | 44 | 41 de 44 (22/24 puntos) | █████████████████████████████████████░░░ **93.2 %** |
 
 > El avance se mide por **peso** (esfuerzo relativo), no por número de puntos. Fuente de verdad:
 > la tabla de §1 (columnas **Peso** y **Estado**). **Alcance (decisión del usuario):** el plan
 > recoge **sólo mejoras de código**, sin cambiar el comportamiento de la aplicación, así que el
 > porcentaje mide el trabajo que queda por hacer. **Por iteración:** Parte I
-> **40 de 40 (100,0 %)** — 21 de 21 puntos.
+> **41 de 44 (93,2 %)** — 22 de 24 puntos.
 
 <!-- PROGRESS:END -->
 
@@ -80,9 +80,12 @@
 | P1-16 | media | `CA1707` se apaga sólo en el proyecto de pruebas | bajo | █ | 1 | ✅ hecho (analista) | — |
 | P1-17 | baja | `BuildMockDbSet` comprueba el nulo que recibe | bajo | █ | 1 | ✅ hecho (analista) | — |
 | P1-18 | media | El contexto de pruebas se libera al acabar cada prueba | medio | ██ | 2 | ✅ hecho (analista) | — |
-| P1-19 | alta | La prueba `GetUserAsync` no comprueba nada porque el guardado está simulado | bajo | ██ | 2 | ✅ hecho | 01af971 |
+| P1-19 | alta | La prueba `GetUserAsync` no comprueba nada porque el guardado está simulado | bajo | ██ | 2 | ✅ hecho | 11003e0 |
 | P1-20 | media | Diez ficheros incumplen el `charset` y el salto de línea que declara `.editorconfig` | bajo | ██ | 2 | ✅ hecho (analista) | — |
-| P1-21 | alta | La prueba siembra un usuario con país y empresa que no existen | bajo | ██ | 2 | ✅ hecho | 01af971 |
+| P1-21 | alta | La prueba siembra un usuario con país y empresa que no existen | bajo | ██ | 2 | ✅ hecho | 11003e0 |
+| P1-22 | baja | AutoMapper sube a 17.0.0, la última estable | medio | █ | 1 | ✅ hecho (analista) | — |
+| P1-23 | baja | El guardado síncrono no sella la fecha como el asíncrono | bajo | ██ | 2 | ⏳ pendiente | — |
+| P1-24 | baja | `BaseEntity.CreatedAt` deja de leer `DateTime.Now` | bajo | █ | 1 | ⏳ pendiente | — |
 
 ---
 
@@ -393,6 +396,81 @@ misma proyección. Tampoco se tocan `CompanyServiceTest.cs` ni `CountryServiceTe
 y no simulan `SaveChangesAsync`, así que no arrastran este defecto. Al ponerse verde desbloquea
 P1-19, que se archiva en el mismo cierre.
 
+### P1-22 · AutoMapper sube a 17.0.0, la última estable
+
+**Riesgo, peso, vía y ficheros:** medio · 1 · vía directa · `Directory.Packages.props`
+
+**Qué.** `AutoMapper` pasa de 16.3.0 a 17.0.0 en el manifiesto central. Una línea. Los dos `.csproj`
+lo referencian sin versión, así que no se tocan.
+
+**Por qué.** 16.3.0 ya cierra los tres avisos y **no existe 16.4.0**: desde la rama 16.x el salto es
+17.0.0 o nada. Se comprobó contra el feed en vivo —las doce últimas versiones acaban en 16.3.0 y
+17.0.0—, así que la subida no aporta seguridad: los tres `GHSA` ya estaban cerrados. El motivo es
+moneda corriente, no parche, y así se dice para que nadie crea que cierra algo.
+
+**Cambio.** Sólo la línea 11 de `Directory.Packages.props`.
+
+**Nota de implementación.** La versión no publica ensamblado `net8.0` —sólo `net10.0`, `net11.0`,
+`net471` y `netstandard2.0`—, así que el proyecto cae en el `netstandard2.0` y la cadena cambia de
+verdad: `Microsoft.Extensions.{DependencyInjection.Abstractions,Logging.Abstractions,Options,
+Primitives}` pasan de 8.0.0 a 10.0.0, aparecen `Microsoft.Bcl.HashCode` y
+`Microsoft.Bcl.AsyncInterfaces`, entra un stack `Microsoft.IdentityModel.*` 8.14.0 que el proyecto no
+usa y `System.Reflection.Emit`. `CentralPackageTransitivePinningEnabled` resuelve el grafo sin una
+sola queja, y se midió antes de dar el punto por bueno: restore EXIT 0 sin `NU1605`, `NU1608` ni
+`NU1903`; `Rebuild` EXIT 0 con 0 diagnósticos; 45/45 pruebas en verde; `dotnet format` EXIT 0; y el
+host arranca de verdad y sirve `/swagger/index.html` con HTTP 200 y la salida de error vacía. El
+coste es de peso, no de corrección: más ensamblados copiados a `bin` —cinco `Microsoft.Extensions.*`,
+`Microsoft.Bcl.AsyncInterfaces`, `Microsoft.Bcl.HashCode` y cuatro `Microsoft.IdentityModel.*`— y dos
+familias, 8.0.0 y 10.0.0, conviviendo en el mismo proceso. Se acepta porque está medido, y el detalle
+queda en `D-5`.
+
+### P1-23 · el guardado síncrono sella la fecha igual que el asíncrono
+
+**Riesgo, peso, vía y ficheros:** bajo · 2 · vía tarea · `Data/UserManagementDbContext.cs`
+
+**Qué.** El cuerpo de sellado de `SaveChangesAsync` se extrae a un método privado, y `SaveChanges()`
+—la sobrecarga síncrona, hoy sin sobrescribir— pasa a llamarlo antes de delegar en la base.
+
+**Por qué.** Hoy sólo la mitad asíncrona sella `CreatedAt`, `CreatedBy`, `UpdatedAt`, `UpdatedBy` y el
+borrado lógico. La síncrona no sella nada: quien la llame persistirá lo que traiga la entidad, y para
+un `Added` eso es el reloj de pared del inicializador de `BaseEntity` —o `0001-01-01` en cuanto P1-24
+quite ese inicializador—. Nadie la llama todavía: las veinte llamadas del proyecto son asíncronas. Es
+un agujero latente, no un fallo vivo, y por eso el riesgo es bajo y no alto.
+
+**Cambio.** Extraer los tres bucles a `private void StampTimestamps()` y añadir
+`public override int SaveChanges()`.
+
+**Nota de implementación.** El método auxiliar devuelve `void` a propósito: `IDE0058` —«el valor de la
+expresión no se usa»— es error en `.editorconfig` línea 377, así que un `_ = ...` no vale. Sólo se
+sobrescribe la sobrecarga sin parámetros, igual que hoy sólo se sobrescribe
+`SaveChangesAsync(CancellationToken)`; las variantes con `bool acceptAllChangesOnSuccess` siguen
+descubiertas en los dos lados, y eso es una limitación previa que no toca este punto. **No se toca
+`UserService.cs` 176-178**: ahí un `UserDto` fija `CreatedAt` sobre una entidad que luego va `Modified`,
+y el bucle de `Modified` sólo escribe `UpdatedAt` y `UpdatedBy`, de modo que el valor del llamante
+sobrevive; es intencionado y tiene que seguir pasando. Y ojo con el simulacro: el proxy de Moq no
+ejecuta el constructor base, así que `_timeProvider` es nulo en el proxy y sólo funciona porque
+`UserServiceTest` delega en el contexto real; cualquier `CallBase()` futuro sobre el guardado —el
+asíncrono o el nuevo síncrono— reventará con `NullReferenceException`.
+
+### P1-24 · `BaseEntity.CreatedAt` deja de leer `DateTime.Now`
+
+**Riesgo, peso, vía y ficheros:** bajo · 1 · vía tarea · `Models/BaseEntity.cs`
+
+**Qué.** La propiedad `CreatedAt` pierde su inicializador y queda como `{ get; set; }`.
+
+**Por qué.** Un `DateTime.Now` en un modelo es una lectura del reloj de pared en cada construcción de
+cada entidad: el antipatrón que §I.3 prohíbe y que `P1-14` ya cerró en el guardado. Quitarlo **no**
+cambia ninguna fecha guardada —`SaveChangesAsync` sobrescribe `CreatedAt` en todo `Added`, y tras
+P1-23 el síncrono hace lo mismo—, así que el valor del inicializador se descarta siempre. Se quita
+porque está, no porque haga daño hoy.
+
+**Cambio.** Borrar `= DateTime.Now` de la línea 6. Una línea.
+
+**Nota de implementación.** Va **después** de P1-23 y en ese orden: si se quitara antes, el guardado
+síncrono —que hoy no sella— escribiría `DateTime.MinValue` (`0001-01-01`) en una columna
+`TEXT NOT NULL`, y ese valor cabe, así que nadie se enteraría. Ninguna prueba mira `CreatedAt` —cero
+coincidencias en `UserManagementAPITest`—, de modo que el borrado no puede romper la suite.
+
 ## I.2 Descartados
 
 - **D-1 · Subir las versiones de los paquetes de prueba a las del kit** (coverlet 6.0.4,
@@ -404,12 +482,17 @@ P1-19, que se archiva en el mismo cierre.
   124 errores y deja el árbol igual de mal. Se resolvió con el formateador.
 - **D-4 · `#pragma warning disable` en los sitios de `CA2007`.** Mismo motivo que D-3; además
   `ConfigureAwait(false)` no cambia nada en ejecución, así que no había nada que evitar.
-- **D-5 · Subir AutoMapper a 17.0.0.** 16.3.0 ya es la versión parcheada: los tres avisos
-  (`GHSA-6vhm-j9h7-f9gh`, `GHSA-gpwp-5797-mjff`, `GHSA-rvv3-g6hj-g44x`) se cierran ahí para la rama
-  16.x, y no existe 16.4.0. 17.0.0 tampoco tiene CVEs, pero **no publica ensamblado para `net8.0`**
-  —sólo `net10.0`, `net11.0`, `net471` y `netstandard2.0`—, así que un proyecto `net8.0` caería en
-  el `netstandard2.0` y arrastraría `Microsoft.Bcl.HashCode` y `System.Reflection.Emit` a la cadena
-  de dependencias. Subir de TFM es otro punto con su propia tarea; no es un parche de seguridad.
+- **D-5 · Subir AutoMapper a 17.0.0 como parche de seguridad.** 16.3.0 ya es la versión parcheada: los
+  tres avisos (`GHSA-6vhm-j9h7-f9gh`, `GHSA-gpwp-5797-mjff`, `GHSA-rvv3-g6hj-g44x`) se cierran ahí
+  para la rama 16.x, y no existe 16.4.0. Como parche, 17.0.0 no cierra nada que no estuviera cerrado.
+  **Este descarte además estaba equivocado en el motivo, y se corrige:** decía que un proyecto
+  `net8.0` no podía usar 17.0.0 porque el `netstandard2.0` de respaldo rompería el restore. Se midió
+  y es falso: restore EXIT 0 sin `NU1605`, `NU1608` ni `NU1903`; `Rebuild` EXIT 0 con 0 diagnósticos;
+  45/45 pruebas en verde; `dotnet format` EXIT 0; y el host arranca y sirve `/swagger/index.html` con
+  HTTP 200. `CentralPackageTransitivePinningEnabled` resuelve el grafo sin conflictos. Lo que cuesta
+  es peso, no corrección: cuatro `Microsoft.Extensions.*` a 10.0.0, un stack `Microsoft.IdentityModel.*`
+  que el proyecto no usa y `System.Reflection.Emit`, todo copiado a `bin`. Se descarta como parche, no
+  como mejora: la subida va en P1-22.
 - **D-6 · Dar por buenos los seis diagnósticos que el IDE marca en `DatabaseInitializationService.cs`.**
   El IDE señala `CS8795` ×3 e `IDE0060` ×3 en las tres declaraciones
   `private static partial void LogX(ILogger logger)` (líneas 45, 48 y 51), pero el compilador no
@@ -500,6 +583,17 @@ P1-19, que se archiva en el mismo cierre.
    devuelve `null` también fuera del simulacro, y sólo porque faltan las filas padre. Es otro
    fichero y otra naturaleza, así que va como punto propio (P1-21) y no como ampliación de P1-19.
 7. Verificación y cierre, con la tríada de §9.
+8. Con la iteración en verde se pide subir AutoMapper a la última versión. Se mide antes de decidir:
+   17.0.0 no publica `net8.0` y arrastra cuatro `Microsoft.Extensions.*` a 10.0.0, pero restore,
+   `Rebuild`, las 45 pruebas, `dotnet format` y un arranque real del host con HTTP 200 salen limpios.
+   Es una línea de manifiesto y no hubo que pelearse con el compilador, así que va de vía directa
+   (P1-22) y su ficha nace archivada. `D-5` se reescribe: lo que decía era falso.
+9. El reloj que queda en `BaseEntity.CreatedAt` no es el problema que se creía —el guardado asíncrono
+   ya sella bien—, pero el `SaveChanges()` síncrono sigue sin cubrir. Es código nuevo y un refactor,
+   así que va a tarea (P1-23) y lo ejecuta el programador.
+10. Quitar el inicializador es una línea, pero va después: primero P1-23, que es quien hace que la
+    mitad síncrona selle. Al revés, un guardado síncrono escribiría `0001-01-01`. Una tarea por
+    fichero de producción, así que el borrado es punto propio (P1-24).
 
 ---
 
@@ -514,6 +608,7 @@ dotnet format UserManagement.sln --verify-no-changes --severity warn --no-restor
 Los tres, en ese orden. Un punto no está hecho sin **EXIT 0 con 0 diagnósticos**, todas las
 pruebas en verde y format **EXIT 0**. «Parece que compila» no es una verificación.
 
-Mientras P1-19 y P1-21 estén pendientes, la tríada no se puede cumplir: build y format dan EXIT 0
-y las pruebas dan 1 fallo / 44 correctas. La iteración **sigue abierta**, y así se reporta. Una
-prueba en rojo que se declara verde es peor que una prueba en rojo.
+Con P1-19 y P1-21 cerrados la tríada se cumple entera: build EXIT 0 con 0 diagnósticos, 45/45
+pruebas en verde y format EXIT 0. La iteración **sigue abierta** sólo por P1-23, que es código nuevo
+pendiente de ejecutar, no una prueba en rojo: mientras esté pendiente se pega la tríada tal cual sale
+y no se declara cerrada. Una prueba en rojo que se declara verde es peor que una prueba en rojo.
