@@ -38,6 +38,8 @@ durante**, y se cierran en ese mismo turno. **La carpeta es el estado**: cerrada
    turno en que se escribe: «hazlo», «adelante», «tienes tareas para hacer» o que se acabe el
    turno **no** son permiso. Si dudas, no toques git. Al cerrar un punto, deja el commit
    **preparado** —`git status --short`, `git diff --stat` y el mensaje exacto— y espera.
+   Ojo a la diferencia: «tienes tareas» **no** autoriza git, pero **sí** es la orden de ejecutar
+   las tareas pendientes. Se ejecuta y se deja el árbol sucio, sin comitear.
 2. **`PLAN.md` es de sólo lectura.** No lo edites, no lo reformatees, no marques puntos, no
    añadas partes. Sólo el analista lo toca, y sólo si el usuario se lo pide. Marcar el punto de
    **vía directa** que acaba de aplicar cuenta como parte de ese permiso, no como una excepción.
