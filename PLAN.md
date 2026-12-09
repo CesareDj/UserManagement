@@ -36,21 +36,21 @@
 ## Progreso
 
 ```
-████████████████████████████████░░ 94.7 %
+██████████████████████████████░░░░ 90.0 %
 ```
 
-> **94.7 %** — 36 de 38 de peso (19 de 20 puntos)
+> **90.0 %** — 36 de 40 de peso (19 de 21 puntos)
 
 | Bloque | Peso | Completado | Barra |
 |---|---|---|---|
-| **P1** | 38 | 36 de 38 (19/20 puntos) | ██████████████████░░ 94.7 % |
-| **Total** | 38 | 36 de 38 (19/20 puntos) | █████████████████████████████████████░░░ **94.7 %** |
+| **P1** | 40 | 36 de 40 (19/21 puntos) | ██████████████████░░ 90.0 % |
+| **Total** | 40 | 36 de 40 (19/21 puntos) | ████████████████████████████████████░░░░ **90.0 %** |
 
 > El avance se mide por **peso** (esfuerzo relativo), no por número de puntos. Fuente de verdad:
 > la tabla de §1 (columnas **Peso** y **Estado**). **Alcance (decisión del usuario):** el plan
 > recoge **sólo mejoras de código**, sin cambiar el comportamiento de la aplicación, así que el
 > porcentaje mide el trabajo que queda por hacer. **Por iteración:** Parte I
-> **36 de 38 (94,7 %)** — 19 de 20 puntos.
+> **36 de 40 (90,0 %)** — 19 de 21 puntos.
 
 <!-- PROGRESS:END -->
 
@@ -82,6 +82,7 @@
 | P1-18 | media | El contexto de pruebas se libera al acabar cada prueba | medio | ██ | 2 | ✅ hecho (analista) | — |
 | P1-19 | alta | La prueba `GetUserAsync` no comprueba nada porque el guardado está simulado | bajo | ██ | 2 | ⏳ pendiente | — |
 | P1-20 | media | Diez ficheros incumplen el `charset` y el salto de línea que declara `.editorconfig` | bajo | ██ | 2 | ✅ hecho (analista) | — |
+| P1-21 | alta | La prueba siembra un usuario con país y empresa que no existen | bajo | ██ | 2 | ⏳ pendiente | — |
 
 ---
 
@@ -369,6 +370,29 @@ punto lo retira, y con ello el diff de esos dos vuelve a ser sólo el de su punt
 BOM del repo no era una convención —once ficheros con BOM y diecinueve sin—, así que no había
 nada que preservar: manda `.editorconfig`.
 
+### P1-21 · la prueba siembra un usuario con país y empresa que no existen
+
+**Riesgo, peso, vía y ficheros:** bajo · 2 · vía tarea · `UserServiceTest.cs`
+
+**Qué.** Con el guardado ya arreglado en P1-19, `GetUserAsync_ReturnsUser_WhenUserExists` sigue en
+rojo. La causa no está en `UserService`: está en el `Arrange`, que crea un `User` con
+`CountryId = 1` y `CompanyId = 1` sin haber creado antes ese país ni esa empresa.
+**Por qué.** Las dos claves ajenas son obligatorias (`int`, no `int?`), así que EF Core traduce el
+acceso a `u.Country` y `u.Company` de la proyección como una unión interna. Sin fila padre no hay
+fila, y `FirstOrDefaultAsync` devuelve `null`. Medido, no supuesto: con el usuario sembrado y sin
+padres, la proyección exacta de `GetUserAsync` lanzada a mano contra `_context.Users` devuelve
+`null`; añadiendo un `Country` y un `Company` con `Id = 1`, la misma consulta devuelve `1`. La
+prueba hermana `CreateUserAsync_ThrowsException_WhenCountryOrCompanyDoesNotExist` usa
+`CountryId = 999, CompanyId = 999` precisamente para exigir que eso **falle**: la prueba en rojo
+fabrica el estado que su vecina declara inválido.
+**Cambio.** Sembrar el país y la empresa en el `Arrange` de esa prueba, antes del usuario, y
+guardar. La aserción no se toca: sigue exigiendo `Assert.NotNull(result)` y `result.Id == 1`.
+**Nota de implementación.** No se cambia `UserService` ni se hacen opcionales las claves ajenas: en
+la base real las restricciones impiden el estado que la prueba fabrica, y `GetUsersAsync` usa la
+misma proyección. Tampoco se tocan `CompanyServiceTest.cs` ni `CountryServiceTest.cs`: se revisaron
+y no simulan `SaveChangesAsync`, así que no arrastran este defecto. Al ponerse verde desbloquea
+P1-19, que se archiva en el mismo cierre.
+
 ## I.2 Descartados
 
 - **D-1 · Subir las versiones de los paquetes de prueba a las del kit** (coverlet 6.0.4,
@@ -386,6 +410,17 @@ nada que preservar: manda `.editorconfig`.
   —sólo `net10.0`, `net11.0`, `net471` y `netstandard2.0`—, así que un proyecto `net8.0` caería en
   el `netstandard2.0` y arrastraría `Microsoft.Bcl.HashCode` y `System.Reflection.Emit` a la cadena
   de dependencias. Subir de TFM es otro punto con su propia tarea; no es un parche de seguridad.
+- **D-6 · Dar por buenos los seis diagnósticos que el IDE marca en `DatabaseInitializationService.cs`.**
+  El IDE señala `CS8795` ×3 e `IDE0060` ×3 en las tres declaraciones
+  `private static partial void LogX(ILogger logger)` (líneas 45, 48 y 51), pero el compilador no
+  emite ninguno de los seis: `dotnet build -t:Rebuild -v n`, con los mismos analizadores, la misma
+  regla `IDE0060 = error` y `EnforceCodeStyleInBuild`, devuelve 0 errores y 0 advertencias, y la
+  búsqueda de `IDE0060|CS8795` en el log verboso no encuentra nada. La causa es que la compilación
+  de diseño del IDE no tiene la salida del generador de `[LoggerMessage]`: sin ella no existe el
+  `partial` de implementación (`CS8795`) y el parámetro `logger` parece sin usar (`IDE0060`, en
+  cascada). Con la salida presente —`obj\gen\...\LoggerMessage.g.cs`, líneas 13, 25 y 37, que sí
+  pasan `logger` al callback— no se dispara ninguno de los dos. No se cambia el código para
+  contentar a una compilación obsoleta; se recarga el proyecto en el IDE.
 
 ## I.3 Decisiones
 
@@ -433,6 +468,12 @@ nada que preservar: manda `.editorconfig`.
   primero, `CA1707` después, `CA1062`/`CA2000`/`IDE0008` al final. Cerrar el build de la API no es
   cerrar el barrido, y contar diagnósticos antes de que la solución entera compile da una cifra que
   no es la real.
+- **Una prueba que sigue en rojo después de arreglar su causa apunta a la prueba, no al servicio.**
+  P1-19 arregló el guardado y la prueba siguió fallando; el reflejo fue culpar a `UserService`. La
+  medición dijo otra cosa: la proyección devuelve `null` también ejecutada a mano contra el contexto
+  real, y deja de hacerlo en cuanto existen las filas padre. Se registra como punto nuevo (P1-21) en
+  vez de ampliar P1-19 porque el arreglo es de otro fichero y de otra naturaleza —datos de prueba,
+  no infraestructura de simulacro— y porque una tarea ya aplicada que no cerró no se reescribe.
 
 ---
 
@@ -455,7 +496,10 @@ nada que preservar: manda `.editorconfig`.
 5. Con la suite ya compilando se ejecuta por primera vez. Una prueba falla; se comprueba en `HEAD`
    con un árbol de trabajo aparte y falla igual, así que es preexistente. Va a tarea (P1-19) en vez
    de arreglarse aquí: tocar una prueba para que pase está prohibido.
-6. Verificación y cierre, con la tríada de §9.
+6. La prueba sigue en rojo con el guardado ya arreglado. Se aísla la causa midiendo: la proyección
+   devuelve `null` también fuera del simulacro, y sólo porque faltan las filas padre. Es otro
+   fichero y otra naturaleza, así que va como punto propio (P1-21) y no como ampliación de P1-19.
+7. Verificación y cierre, con la tríada de §9.
 
 ---
 
@@ -470,6 +514,6 @@ dotnet format UserManagement.sln --verify-no-changes --severity warn --no-restor
 Los tres, en ese orden. Un punto no está hecho sin **EXIT 0 con 0 diagnósticos**, todas las
 pruebas en verde y format **EXIT 0**. «Parece que compila» no es una verificación.
 
-Mientras P1-19 esté pendiente, la tríada no se puede cumplir: build y format dan EXIT 0 y las
-pruebas dan 1 fallo / 44 correctas. La iteración **sigue abierta**, y así se reporta. Una prueba en
-rojo que se declara verde es peor que una prueba en rojo.
+Mientras P1-19 y P1-21 estén pendientes, la tríada no se puede cumplir: build y format dan EXIT 0
+y las pruebas dan 1 fallo / 44 correctas. La iteración **sigue abierta**, y así se reporta. Una
+prueba en rojo que se declara verde es peor que una prueba en rojo.
