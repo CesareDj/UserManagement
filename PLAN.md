@@ -36,21 +36,21 @@
 ## Progreso
 
 ```
-██████████████████████████████████ 100 %
+████████████████████████████████░░ 95.8 %
 ```
 
-> **100 %** — 43 de 43 de peso (24 de 24 puntos)
+> **95.8 %** — 46 de 48 de peso (25 de 27 puntos)
 
 | Bloque | Peso | Completado | Barra |
 |---|---|---|---|
-| **P1** | 43 | 43 de 43 (24/24 puntos) | ████████████████████ 100 % |
-| **Total** | 43 | 43 de 43 (24/24 puntos) | ████████████████████████████████████████ **100 %** |
+| **P1** | 48 | 46 de 48 (25/27 puntos) | ███████████████████░ 95.8 % |
+| **Total** | 48 | 46 de 48 (25/27 puntos) | ██████████████████████████████████████░░ **95.8 %** |
 
 > El avance se mide por **peso** (esfuerzo relativo), no por número de puntos. Fuente de verdad:
 > la tabla de §1 (columnas **Peso** y **Estado**). **Descartes:** el plan recoge
 > **sólo mejoras de código**, sin cambiar el comportamiento de la aplicación. Quedan fuera:
 > P1-23. Su peso no computa, así que el porcentaje mide el trabajo que queda por hacer.
-> **Por iteración:** Parte I **43 de 43 (100,0 %)** — 24 de 24 puntos.
+> **Por iteración:** Parte I **46 de 48 (95,8 %)** — 25 de 27 puntos.
 
 <!-- PROGRESS:END -->
 
@@ -87,6 +87,9 @@
 | P1-23 | baja | El guardado síncrono no sella la fecha como el asíncrono | bajo | — | — | ❌ descartado (D-7) | — |
 | P1-24 | baja | `BaseEntity.CreatedAt` deja de leer `DateTime.Now` | bajo | █ | 1 | ✅ hecho (analista) | — |
 | P1-25 | baja | La prosa que genera la barra habla en tercera persona | bajo | █ | 1 | ✅ hecho (analista) | — |
+| P1-26 | media | Los agentes reciben las ocho guías de diseño y su recorte al proyecto | bajo | ███ | 3 | ✅ hecho (analista) | — |
+| P1-27 | baja | La proyección a `UserResponse` está copiada en los dos métodos | bajo | █ | 1 | ⏳ pendiente | — |
+| P1-28 | baja | `PagedResult<T>` no lo usa nadie | bajo | █ | 1 | ⏳ pendiente | — |
 
 ---
 
@@ -498,6 +501,71 @@ CRLF. Quedan **cero** apariciones de `usuario` en el script. Se tocan las dos ra
 descartes y no sólo la que hoy se ejecuta: P1-23 es el primer descarte del plan, pero la rama sin
 descartes volvería a escribir la tercera persona en cuanto no hubiera ninguno.
 
+### P1-26 · Los agentes reciben las ocho guías de diseño
+
+**Riesgo, peso, vía y ficheros:** bajo · 3 · vía directa · `.github\agents\analista.agent.md`,
+`.github\agents\programador.agent.md`, `docs\tarea-de-punto.md`,
+`KIT-TRASPASO-ANALISTA-PROGRAMADOR.md`
+
+**Qué.** El analista recibe una sección «Los principios» con las ocho guías que faltaban —SOLID,
+GRASP, Demeter, PIT y SLAP, además de KISS, YAGNI y DRY, que ya estaban—, cada una recortada a lo que
+este repositorio puede hacer. El ejecutor recibe el eco de las seis que afectan a aplicar un diff. La
+plantilla de tarea apunta a la sección en vez de repetirla. El kit del escritorio copia los tres
+bloques literalmente.
+
+**Por qué.** El barrido sólo tenía tres principios, y un analista que conoce tres juzga con tres. Las
+otras cinco no deciden **si** el código debe existir sino **qué forma** tiene: dónde vive una
+responsabilidad, quién habla con quién, en qué nivel de abstracción está escrito el método. Un punto
+puede pasar el filtro de «¿hay llamante?» y aun así dejar el arreglo en el sitio equivocado.
+
+**Cambio.** Cuatro ficheros: dos secciones nuevas, un puntero de tres líneas y el espejo del kit.
+
+**Nota de implementación.** El artículo nombra SOLID y GRASP pero no enumera ni sus cinco letras ni sus
+nueve patrones: esa parte es conocimiento añadido y la sección lo dice. Los ejemplos están recortados
+al proyecto —ni `HttpClient`, ni contenedores, ni EF Core más allá de un `DbContext`— porque una regla
+que no puede dispararse sólo enseña a ignorar la lista. Los defectos concretos que encontró este
+barrido no se escriben en el kit: van en P1-27 y P1-28, donde se arreglan. El kit lleva la regla; el
+plan, el caso.
+
+### P1-27 · La proyección a `UserResponse` está copiada en los dos métodos
+
+**Riesgo, peso, vía y ficheros:** bajo · 1 · vía tarea · `Services\UserService.cs`
+
+**Qué.** `GetUsersAsync` y `GetUserAsync` construyen el mismo `new UserResponse { ... }` campo a campo,
+once líneas idénticas. La proyección pasa a ser un único
+`private static readonly Expression<Func<User, UserResponse>>` que los dos `.Select` reutilizan.
+
+**Por qué.** Es duplicación con dos llamantes reales, que es exactamente cuando DRY empieza a contar:
+el día que `UserResponse` gane un campo hay que acordarse de dos sitios, y el que se olvide compila y
+pasa la suite. Y no son dos proyecciones parecidas: son idénticas, incluido el
+`u.Country != null ? u.Country.Name : string.Empty` que arregló P1-19.
+
+**Nota de implementación.** Tiene que seguir siendo un `Expression<...>` y no volverse un método: EF
+traduce la expresión a SQL y un método la convertiría en una llamada que obliga a materializar la
+entidad entera antes de proyectar. Hace falta `using System.Linq.Expressions;`. Las 45 pruebas tienen
+que quedar en verde sin tocarlas: si una se pone roja, el cambio está mal, no la prueba. El diff
+literal está en la ficha.
+
+### P1-28 · `PagedResult<T>` no lo usa nadie
+
+**Riesgo, peso, vía y ficheros:** bajo · 1 · vía directa · `DTOs\PagedResult.cs`
+
+**Qué.** Se borra `DTOs\PagedResult.cs`. `PagedResult<T>` no aparece en ningún otro sitio de la
+solución.
+
+**Por qué.** Es el mismo caso que `UserManagementDbContext.cs:40-44`: un tipo escrito para un llamante
+que no llegó. Y no es una sospecha: P1-6 ya gastó un punto en dejar su `Items` de sólo lectura y su
+sección cierra con «**Nota de implementación.** Ninguna.», porque nadie preguntó quién consumía la
+clase. El coste no es hipotético, ya se pagó una vez; el coste que queda es el mantenimiento del tipo y,
+sobre todo, que quien lea `DTOs\` crea que la API pagina con él.
+
+**Cambio.** Un fichero menos. Nada más lo nombra.
+
+**Nota de implementación.** P1-6 sigue `✅ hecho` y su ficha sigue archivada: lo que desaparece es el
+objeto sobre el que se hizo, no el registro de que se hizo. Antes de borrar, `git grep -n "PagedResult"`
+tiene que devolver sólo las líneas del propio fichero; después, el build tiene que seguir en EXIT 0 sin
+tocar nada más.
+
 ## I.2 Descartados
 
 - **D-1 · Subir las versiones de los paquetes de prueba a las del kit** (coverlet 6.0.4,
@@ -635,6 +703,14 @@ descartes volvería a escribir la tercera persona en cuanto no hubiera ninguno.
 11. La prosa que genera la barra decía «decisión del usuario» en las dos ramas y en el comentario de
     cabecera. Se corrige a «Descartes» y «Alcance» (P1-25): el plan no habla de un tercero que no está
     en la conversación.
+12. Las cinco guías que faltaban no estaban escritas en ningún sitio, así que el barrido las añade
+    junto a KISS, YAGNI y DRY (P1-26). Es prosa: no toca código de producción, no puede romper el
+    build y su ficha nace archivada.
+13. El mismo barrido encuentra la proyección a `UserResponse` copiada en los dos métodos del servicio.
+    Unificarla cambia la forma del árbol de expresión que EF traduce, así que va de vía tarea (P1-27).
+14. Y encuentra `PagedResult<T>`, que no usa nadie. Borrar un fichero no rompe nada si de verdad nadie
+    lo nombra, así que va de vía directa (P1-28) y se queda `⏳ pendiente` con la vía anotada; su
+    ficha se escribe al aplicarlo.
 
 ---
 
@@ -650,6 +726,7 @@ Los tres, en ese orden. Un punto no está hecho sin **EXIT 0 con 0 diagnósticos
 pruebas en verde y format **EXIT 0**. «Parece que compila» no es una verificación.
 
 Con P1-19 y P1-21 cerrados la tríada se cumple entera: build EXIT 0 con 0 diagnósticos, 45/45
-pruebas en verde y format EXIT 0. P1-23 se descartó (`D-7`) y P1-24 y P1-25 se aplicaron en el mismo
-barrido, así que la parte I queda sin puntos pendientes y la tríada se pega tal cual sale tras cada
-uno. Una prueba en rojo que se declara verde es peor que una prueba en rojo.
+pruebas en verde y format EXIT 0. P1-23 se descartó (`D-7`) y P1-24, P1-25 y P1-26 se aplicaron en el
+mismo barrido. La parte I sigue abierta por dos puntos que ese barrido encontró y no aplicó: P1-27, de
+vía tarea, y P1-28, de vía directa y pendiente. La tríada se pega tal cual sale tras cada uno. Una
+prueba en rojo que se declara verde es peor que una prueba en rojo.

@@ -78,7 +78,9 @@ Siempre en este orden, y siempre lo llano primero:
   KISS, YAGNI y DRY —lo simple primero, lo que no se necesita no se escribe y lo que ya está dos
   veces se escribe una—. Un auxiliar que sólo usa la rama que acabas de inventar tampoco se
   salva: sobran los dos. Código muerto compila, pasa la suite y no lo detecta nadie hasta que
-  alguien pregunta para qué está.
+  alguien pregunta para qué está. Las otras cinco guías de forma —SOLID, GRASP, Demeter, PIT y
+  SLAP— están enteras en «Los principios» de `.github\agents\analista.agent.md`; la ficha no las
+  repite, las cumple.
 - **Cuatro espacios, nunca tabuladores**, dentro de los bloques de código. El repo usa espacios
   y `dotnet format --verify-no-changes` lo comprueba: un tabulador pegado desde la tarea rompe
   la verificación.

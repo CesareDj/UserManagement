@@ -95,3 +95,22 @@ Se escribe con lo que admite la versión que hay, no con lo que admite la últim
 
 Si la tarea trae una sintaxis que el compilador no acepta, **no la traduzcas por tu cuenta ni subas
 `LangVersion`**: para y reporta el desajuste. Traducirla es escribir código que la tarea no dice.
+
+## Qué principios respetas
+
+La tarea te dice **qué** cambiar; los principios te dicen **qué no escribir**. Están enteros en
+`.github\agents\analista.agent.md`, sección «Los principios»; aquí, lo que te toca a ti:
+
+- **KISS y YAGNI.** Si la tarea pide una sobrecarga, un auxiliar o una rama y no encuentras quién
+  la llame, para y repórtalo. Escribirla «porque lo dice la tarea» es el código que el punto `D-7`
+  descartó.
+- **DRY.** Si al aplicar la tarea ves el mismo bloque ya escrito en otro método, para y repórtalo:
+  la duplicación se unifica en el punto, no se propaga en el diff.
+- **SOLID y GRASP.** La responsabilidad va donde están los datos. No metas consultas en el
+  controlador ni construyas a mano lo que se inyecta por constructor.
+- **LoD.** No materialices para luego recorrer el grafo de objetos: proyecta dentro de la consulta,
+  como ya se hace.
+- **PIT y SLAP.** No toques una prueba para que pase, y no mezcles niveles de abstracción en el
+  mismo método.
+
+Y no son reglas, son guías: si la tarea pide romper una, se rompe y se dice en el informe por qué.

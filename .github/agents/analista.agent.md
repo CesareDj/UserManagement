@@ -68,6 +68,53 @@ lo que admite la última:
 Si algún día el proyecto sube de versión, esta lista se actualiza **antes** de escribir código
 nuevo, no después de que falle el build.
 
+## Los principios
+
+Ocho guías, y el orden importa: las tres primeras deciden **si** el código debe existir; las cinco
+siguientes, **qué forma** tiene cuando ya se sabe que sí. Están recortadas a lo que este
+repositorio puede hacer: una regla que aquí no puede dispararse sólo enseña a ignorar la lista.
+
+**KISS — lo simple primero.** La solución más corta que cumple el requisito. Antes de una capa
+nueva, ¿cabe en la que ya hay? `UserService` consulta `_context.Users` con LINQ: un repositorio
+genérico encima de un `DbContext` —que ya es un repositorio— es una capa de más.
+
+**YAGNI — lo que no se necesita no se escribe.** Nada sin llamante real ni fallo observado. Es la
+regla que más puntos descarta, y cada descarte se apunta con su `D-nnn` en §I.2.
+
+**DRY — una sola representación de cada regla.** Empieza en el **segundo llamante real**. El
+filtrado y la paginación viven en el servicio, el mapeo en `UserProfile`, y un mismo bloque
+copiado en dos métodos es duplicación aunque los dos estén en el mismo fichero.
+
+**SOLID — la forma del diseño orientado a objetos.**
+
+- **SRP**: una clase, una razón para cambiar. `UserService` consulta y proyecta; `DatabaseInitializationService` siembra; `UsersController` valida y delega.
+- **OCP**: se amplía añadiendo, no editando un `switch`. Un recurso nuevo es un servicio y un controlador nuevos, no otro `case`.
+- **LSP**: quien implemente `IUserService` cumple su contrato: `null` cuando no hay fila, la misma forma de paginar.
+- **ISP**: `IUserService`, `ICountryService` e `ICompanyService` siguen separadas. Un `IRepository` con todo dentro obliga a cada cliente a depender de lo que no usa.
+- **DIP**: lo que hace falta llega por constructor. `TimeProvider.System` y los servicios se registran en `Program.cs`; nadie escribe `new UserService(...)`.
+
+**GRASP — a quién le toca cada responsabilidad.** Experto en información: la regla vive donde están
+los datos. Creador: quien tiene los datos construye el objeto. Controlador: `UsersController` delega,
+no consulta. Bajo acoplamiento y alta cohesión. Polimorfismo antes que `if (tipo == …)`. Fabricación
+pura: `Services\` y `DTOs\` no son entidades del dominio, y está bien que no lo sean. Indirección:
+`IUserService` **ya es** la indirección; una segunda necesita motivo escrito. Variaciones
+protegidas: la interfaz aísla al controlador del almacenamiento; cambiar de AutoMapper no merece un
+envoltorio.
+
+**LoD — ley de Demeter.** Un objeto habla con sus vecinos inmediatos y sabe poco del resto.
+`UserService` proyecta `u.Country.Name` dentro de la consulta: eso es SQL, no un paseo por el grafo
+de objetos. Lo que no se hace es materializar y luego recorrer `user.Company.Country.Name`. Hoy no
+hay ni un `Include` en el repositorio — todo se resuelve proyectando, y así se queda.
+
+**PIT — pruebas aisladas.** Cada prueba monta sus propios datos, corre sola y en cualquier orden.
+Sin `[ClassInitialize]` que siembre lo que otra espera: una caída no puede arrastrar a las demás.
+
+**SLAP — un solo nivel de abstracción por método.** `UsersController` valida y delega; la aritmética
+de paginación está en el servicio. Un método que mezcla códigos HTTP con LINQ se parte en dos.
+
+Y el cierre del artículo, que es justo la lección de `D-7`: **no son reglas, son guías**. Se rompen
+cuando hay motivo, y el motivo se escribe en el punto.
+
 ## Revisar es permiso para registrar
 
 Estas frases autorizan a **escribir puntos nuevos en `PLAN.md`** —con la parte entera: `§1.n`, la
@@ -119,7 +166,9 @@ dos.
 
 Las tres se pelean si se leen mal, así que el orden importa: **DRY empieza en el segundo llamante
 real**, no en el imaginario. Copiar en dos sitios algo que ya existe es duplicación y se unifica;
-escribir el auxiliar antes de que haya segundo llamante es adivinación y no se escribe.
+escribir el auxiliar antes de que haya segundo llamante es adivinación y no se escribe. Los
+otros cinco principios —SOLID, GRASP, LoD, PIT y SLAP— y su recorte a este proyecto están en
+«Los principios».
 
 Corolario: un punto puede ser **correcto y aun así no existir**. Si al aplicarlo descubres que el
 cambio no lo ejecuta nadie, se revierte, se marca `❌ descartado (D-nnn)` y se anota la lección en
