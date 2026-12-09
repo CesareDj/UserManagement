@@ -36,21 +36,21 @@
 ## Progreso
 
 ```
-███████████████████████████████░░░ 93.2 %
+██████████████████████████████████ 100 %
 ```
 
-> **93.2 %** — 41 de 44 de peso (22 de 24 puntos)
+> **100 %** — 43 de 43 de peso (24 de 24 puntos)
 
 | Bloque | Peso | Completado | Barra |
 |---|---|---|---|
-| **P1** | 44 | 41 de 44 (22/24 puntos) | ██████████████████░░ 93.2 % |
-| **Total** | 44 | 41 de 44 (22/24 puntos) | █████████████████████████████████████░░░ **93.2 %** |
+| **P1** | 43 | 43 de 43 (24/24 puntos) | ████████████████████ 100 % |
+| **Total** | 43 | 43 de 43 (24/24 puntos) | ████████████████████████████████████████ **100 %** |
 
 > El avance se mide por **peso** (esfuerzo relativo), no por número de puntos. Fuente de verdad:
-> la tabla de §1 (columnas **Peso** y **Estado**). **Alcance (decisión del usuario):** el plan
-> recoge **sólo mejoras de código**, sin cambiar el comportamiento de la aplicación, así que el
-> porcentaje mide el trabajo que queda por hacer. **Por iteración:** Parte I
-> **41 de 44 (93,2 %)** — 22 de 24 puntos.
+> la tabla de §1 (columnas **Peso** y **Estado**). **Descartes:** el plan recoge
+> **sólo mejoras de código**, sin cambiar el comportamiento de la aplicación. Quedan fuera:
+> P1-23. Su peso no computa, así que el porcentaje mide el trabajo que queda por hacer.
+> **Por iteración:** Parte I **43 de 43 (100,0 %)** — 24 de 24 puntos.
 
 <!-- PROGRESS:END -->
 
@@ -84,8 +84,9 @@
 | P1-20 | media | Diez ficheros incumplen el `charset` y el salto de línea que declara `.editorconfig` | bajo | ██ | 2 | ✅ hecho (analista) | — |
 | P1-21 | alta | La prueba siembra un usuario con país y empresa que no existen | bajo | ██ | 2 | ✅ hecho | 11003e0 |
 | P1-22 | baja | AutoMapper sube a 17.0.0, la última estable | medio | █ | 1 | ✅ hecho (analista) | — |
-| P1-23 | baja | El guardado síncrono no sella la fecha como el asíncrono | bajo | ██ | 2 | ⏳ pendiente | — |
-| P1-24 | baja | `BaseEntity.CreatedAt` deja de leer `DateTime.Now` | bajo | █ | 1 | ⏳ pendiente | — |
+| P1-23 | baja | El guardado síncrono no sella la fecha como el asíncrono | bajo | — | — | ❌ descartado (D-7) | — |
+| P1-24 | baja | `BaseEntity.CreatedAt` deja de leer `DateTime.Now` | bajo | █ | 1 | ✅ hecho (analista) | — |
+| P1-25 | baja | La prosa que genera la barra habla en tercera persona | bajo | █ | 1 | ✅ hecho (analista) | — |
 
 ---
 
@@ -426,50 +427,76 @@ queda en `D-5`.
 
 ### P1-23 · el guardado síncrono sella la fecha igual que el asíncrono
 
-**Riesgo, peso, vía y ficheros:** bajo · 2 · vía tarea · `Data/UserManagementDbContext.cs`
+**Riesgo, peso, vía y ficheros:** bajo · — · descartado · `Data/UserManagementDbContext.cs`
 
-**Qué.** El cuerpo de sellado de `SaveChangesAsync` se extrae a un método privado, y `SaveChanges()`
-—la sobrecarga síncrona, hoy sin sobrescribir— pasa a llamarlo antes de delegar en la base.
+**Descartado (D-7). Se aplicó y se revirtió el mismo día.** El sellado salió a un método privado
+`StampTimestamps()` y se añadió `public override int SaveChanges()` para llamarlo. Con eso el fichero
+pasó a tener una rama que ningún camino ejecuta: la sobrecarga síncrona no tiene llamante, ni en
+producción ni en las pruebas —las veinte llamadas del proyecto son `SaveChangesAsync`, y las dos
+únicas apariciones del nombre eran la sobrescritura y su `base`—. Se revirtió entero y `git diff`
+contra `HEAD` sale vacío.
 
-**Por qué.** Hoy sólo la mitad asíncrona sella `CreatedAt`, `CreatedBy`, `UpdatedAt`, `UpdatedBy` y el
-borrado lógico. La síncrona no sella nada: quien la llame persistirá lo que traiga la entidad, y para
-un `Added` eso es el reloj de pared del inicializador de `BaseEntity` —o `0001-01-01` en cuanto P1-24
-quite ese inicializador—. Nadie la llama todavía: las veinte llamadas del proyecto son asíncronas. Es
-un agujero latente, no un fallo vivo, y por eso el riesgo es bajo y no alto.
+**Por qué se registró y por qué estaba mal.** El razonamiento fue «nadie la llama *todavía*, es un
+agujero latente». Un llamante imaginario no es un hallazgo: es una sospecha con código. Un punto se
+justifica con un llamante real o con un fallo observado, nunca con el futuro que no llega; lo que se
+escribe para nadie se queda como código muerto que hay que leer y mantener. La lección está en `D-7`.
 
-**Cambio.** Extraer los tres bucles a `private void StampTimestamps()` y añadir
-`public override int SaveChanges()`.
-
-**Nota de implementación.** El método auxiliar devuelve `void` a propósito: `IDE0058` —«el valor de la
-expresión no se usa»— es error en `.editorconfig` línea 377, así que un `_ = ...` no vale. Sólo se
-sobrescribe la sobrecarga sin parámetros, igual que hoy sólo se sobrescribe
-`SaveChangesAsync(CancellationToken)`; las variantes con `bool acceptAllChangesOnSuccess` siguen
-descubiertas en los dos lados, y eso es una limitación previa que no toca este punto. **No se toca
-`UserService.cs` 176-178**: ahí un `UserDto` fija `CreatedAt` sobre una entidad que luego va `Modified`,
-y el bucle de `Modified` sólo escribe `UpdatedAt` y `UpdatedBy`, de modo que el valor del llamante
-sobrevive; es intencionado y tiene que seguir pasando. Y ojo con el simulacro: el proxy de Moq no
-ejecuta el constructor base, así que `_timeProvider` es nulo en el proxy y sólo funciona porque
-`UserServiceTest` delega en el contexto real; cualquier `CallBase()` futuro sobre el guardado —el
-asíncrono o el nuevo síncrono— reventará con `NullReferenceException`.
+**Lo que sí se conserva del análisis**, porque es un hecho real sobre el código que hay: el proxy de
+Moq no ejecuta el constructor base, así que `_timeProvider` es nulo en el simulacro y todo funciona
+sólo porque `UserServiceTest` delega en el contexto real; cualquier `CallBase()` sobre un guardado
+—el asíncrono o el síncrono— reventará con `NullReferenceException`.
 
 ### P1-24 · `BaseEntity.CreatedAt` deja de leer `DateTime.Now`
 
-**Riesgo, peso, vía y ficheros:** bajo · 1 · vía tarea · `Models/BaseEntity.cs`
+**Riesgo, peso, vía y ficheros:** bajo · 1 · vía directa · `Models/BaseEntity.cs`
 
 **Qué.** La propiedad `CreatedAt` pierde su inicializador y queda como `{ get; set; }`.
 
 **Por qué.** Un `DateTime.Now` en un modelo es una lectura del reloj de pared en cada construcción de
 cada entidad: el antipatrón que §I.3 prohíbe y que `P1-14` ya cerró en el guardado. Quitarlo **no**
-cambia ninguna fecha guardada —`SaveChangesAsync` sobrescribe `CreatedAt` en todo `Added`, y tras
-P1-23 el síncrono hace lo mismo—, así que el valor del inicializador se descarta siempre. Se quita
+cambia ninguna fecha guardada: `SaveChangesAsync` sobrescribe `CreatedAt` en todo `Added`, que es el
+único camino de guardado que existe, así que el valor del inicializador se descarta siempre. Se quita
 porque está, no porque haga daño hoy.
 
 **Cambio.** Borrar `= DateTime.Now` de la línea 6. Una línea.
 
-**Nota de implementación.** Va **después** de P1-23 y en ese orden: si se quitara antes, el guardado
-síncrono —que hoy no sella— escribiría `DateTime.MinValue` (`0001-01-01`) en una columna
-`TEXT NOT NULL`, y ese valor cabe, así que nadie se enteraría. Ninguna prueba mira `CreatedAt` —cero
-coincidencias en `UserManagementAPITest`—, de modo que el borrado no puede romper la suite.
+**Nota de implementación.** La vía se anuncia `directa` y no `tarea`: es un borrado de una línea que
+no puede romper ni la compilación ni la suite, así que no hay bucle que ahorrar. Se registró como
+tarea y eso fue una desviación, no una decisión. Ninguna prueba mira `CreatedAt` —cero coincidencias
+en `UserManagementAPITest`— y ninguna lectura ocurre sobre una entidad sin guardar: todas son
+proyecciones de filas ya persistidas (`UserService` 27 y 46, `CompanyService` 21 y 36,
+`CountryService` 21 y 36). El `0001-01-01` de una instancia recién creada no lo ve nadie.
+
+### P1-25 · La prosa que genera la barra habla en tercera persona
+
+**Riesgo, peso, vía y ficheros:** bajo · 1 · vía directa · `tools/update-progress.ps1`
+
+**Qué.** El bloque de prosa que `update-progress.ps1` escribe en `PLAN.md` deja de decir «decisión del
+usuario» y pasa a decir sólo «Descartes» y «Alcance». El comentario `.DESCRIPTION` de la cabecera, que
+repetía la misma fórmula, se ajusta igual.
+
+**Por qué.** La ficha la lee el cliente o quien mantenga el código mañana, y la prosa del plan la lee
+el mismo lector: quien encarga y quien escribe son una sola voz. «Decisión del usuario» mete a un
+tercero que no está en la conversación y obliga a averiguar quién es. El dato que importa es qué se
+descartó y qué quedó fuera, no quién lo decidió. La regla vive en `docs/tarea-de-punto.md` desde
+`1edca52`; esto la aplica a lo único que todavía la incumplía.
+
+**Cambio.** Tres literales en `tools/update-progress.ps1`:
+
+```diff
+-  listan en el bloque para dejar constancia de la decisión del usuario.
++  listan en el bloque para dejar constancia del descarte.
+-  **Descartes (decisión del usuario):**
++  **Descartes:**
+-  **Alcance (decisión del usuario):**
++  **Alcance:**
+```
+
+**Nota de implementación.** El fichero necesita BOM —PowerShell 5.1 lo lee como ANSI sin él—, así que
+se escribe con `UTF8Encoding($true)`; el BOM `239,187,191` se conserva y el fichero queda en 442 líneas
+CRLF. Quedan **cero** apariciones de `usuario` en el script. Se tocan las dos ramas del bloque de
+descartes y no sólo la que hoy se ejecuta: P1-23 es el primer descarte del plan, pero la rama sin
+descartes volvería a escribir la tercera persona en cuanto no hubiera ninguno.
 
 ## I.2 Descartados
 
@@ -504,6 +531,17 @@ coincidencias en `UserManagementAPITest`—, de modo que el borrado no puede rom
   cascada). Con la salida presente —`obj\gen\...\LoggerMessage.g.cs`, líneas 13, 25 y 37, que sí
   pasan `logger` al callback— no se dispara ninguno de los dos. No se cambia el código para
   contentar a una compilación obsoleta; se recarga el proyecto en el IDE.
+- **D-7 · Añadir un `SaveChanges()` síncrono que selle las fechas (P1-23).** Se registró como
+  «agujero latente», se aplicó y se revirtió el mismo día. **No tiene llamante**: las veinte llamadas
+  del proyecto son `SaveChangesAsync`, y las dos únicas apariciones del nombre eran la sobrescritura y
+  su `base`. Un método que nadie ejecuta no protege de nada; sólo añade una rama que hay que leer,
+  cubrir y mantener. Un punto se justifica con un llamante real o con un fallo observado, nunca con un
+  llamante imaginario: lo que se escribe para el futuro que no llega es código muerto, y los patrones
+  que se respetan son **KISS**, **YAGNI** y **DRY** —lo más simple que funciona, nada que no haga
+  falta hoy y nada que ya esté escrito dos veces—. La regla queda escrita en el kit. Del análisis se
+  conserva el dato que sí es real: el proxy de Moq no ejecuta el constructor base, así que
+  `_timeProvider` es nulo en el simulacro y todo funciona porque `UserServiceTest` delega en el
+  contexto real; un `CallBase()` sobre un guardado reventaría con `NullReferenceException`.
 
 ## I.3 Decisiones
 
@@ -588,12 +626,15 @@ coincidencias en `UserManagementAPITest`—, de modo que el borrado no puede rom
    `Rebuild`, las 45 pruebas, `dotnet format` y un arranque real del host con HTTP 200 salen limpios.
    Es una línea de manifiesto y no hubo que pelearse con el compilador, así que va de vía directa
    (P1-22) y su ficha nace archivada. `D-5` se reescribe: lo que decía era falso.
-9. El reloj que queda en `BaseEntity.CreatedAt` no es el problema que se creía —el guardado asíncrono
-   ya sella bien—, pero el `SaveChanges()` síncrono sigue sin cubrir. Es código nuevo y un refactor,
-   así que va a tarea (P1-23) y lo ejecuta el programador.
-10. Quitar el inicializador es una línea, pero va después: primero P1-23, que es quien hace que la
-    mitad síncrona selle. Al revés, un guardado síncrono escribiría `0001-01-01`. Una tarea por
-    fichero de producción, así que el borrado es punto propio (P1-24).
+9. El reloj que queda en `BaseEntity.CreatedAt` no es el problema que se creía: el guardado asíncrono
+   ya sella bien y el síncrono no tiene llamante, así que no hay nada que cubrir. Se propuso taparlo
+   de todos modos (P1-23), se aplicó y se revirtió el mismo día; queda en `D-7` como el caso que
+   enseñó la regla: un punto necesita un llamante real o un fallo observado.
+10. Quitar el inicializador es una línea y no depende de nada más: ninguna lectura de `CreatedAt`
+    ocurre sobre una entidad sin guardar, así que el borrado es punto propio (P1-24) y de vía directa.
+11. La prosa que genera la barra decía «decisión del usuario» en las dos ramas y en el comentario de
+    cabecera. Se corrige a «Descartes» y «Alcance» (P1-25): el plan no habla de un tercero que no está
+    en la conversación.
 
 ---
 
@@ -609,6 +650,6 @@ Los tres, en ese orden. Un punto no está hecho sin **EXIT 0 con 0 diagnósticos
 pruebas en verde y format **EXIT 0**. «Parece que compila» no es una verificación.
 
 Con P1-19 y P1-21 cerrados la tríada se cumple entera: build EXIT 0 con 0 diagnósticos, 45/45
-pruebas en verde y format EXIT 0. La iteración **sigue abierta** sólo por P1-23, que es código nuevo
-pendiente de ejecutar, no una prueba en rojo: mientras esté pendiente se pega la tríada tal cual sale
-y no se declara cerrada. Una prueba en rojo que se declara verde es peor que una prueba en rojo.
+pruebas en verde y format EXIT 0. P1-23 se descartó (`D-7`) y P1-24 y P1-25 se aplicaron en el mismo
+barrido, así que la parte I queda sin puntos pendientes y la tríada se pega tal cual sale tras cada
+uno. Una prueba en rojo que se declara verde es peor que una prueba en rojo.

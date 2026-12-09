@@ -109,6 +109,22 @@ La vía se decide **al confirmar el hallazgo**, a la vez que el peso: si no cono
 arreglo, no tienes un hallazgo, tienes una sospecha, y las sospechas se descartan. No hay que
 esperar al final del análisis.
 
+Y antes de eso, una pregunta que corta más puntos que ninguna otra: **¿quién llama a esto?** Un
+punto necesita un **llamante real** o un **fallo observado**. «Alguien podría llamarlo algún día»
+no es ninguno de los dos: es código escrito para un usuario imaginario, y se paga en mantenimiento
+para siempre a cambio de nada. Son **KISS** (lo simple primero), **YAGNI** (lo que no se necesita no
+se escribe) y **DRY** (lo que ya está dos veces se escribe una), y valen igual para la rama nueva
+que para el método auxiliar que la acompaña: si el auxiliar sólo lo usa la rama nueva, sobran los
+dos.
+
+Las tres se pelean si se leen mal, así que el orden importa: **DRY empieza en el segundo llamante
+real**, no en el imaginario. Copiar en dos sitios algo que ya existe es duplicación y se unifica;
+escribir el auxiliar antes de que haya segundo llamante es adivinación y no se escribe.
+
+Corolario: un punto puede ser **correcto y aun así no existir**. Si al aplicarlo descubres que el
+cambio no lo ejecuta nadie, se revierte, se marca `❌ descartado (D-nnn)` y se anota la lección en
+§I.2. Un descarte con su `D-nnn` es trabajo hecho; dejar el código muerto «por si acaso» no lo es.
+
 Tres reglas:
 
 1. **Los de vía directa se aplican al final del barrido, nunca durante.** Si tocas código a mitad
@@ -173,6 +189,14 @@ ahí, el que está mal es el código o la tarea.
 
 **Antipatrones que sí se buscan:**
 
+- **Código sin llamante**: una sobrecarga que nadie invoca, un método auxiliar con un solo llamante
+  que también acabas de crear, una rama defensiva para un caso que no ocurre. Antes de escribirlo,
+  búscalo con grep; si no aparece, no lo escribas. Es el antipatrón más caro porque compila, pasa la
+  suite y no se detecta nunca.
+- **La misma regla escrita dos veces**: la cara opuesta de la anterior. Si la comprobación ya está
+  en otro método o en otro fichero, se extrae o se llama; copiarla «porque aquí se lee mejor» deja
+  dos sitios que arreglar el día que cambie. DRY cuenta desde el **segundo llamante real**: el
+  primero no justifica nada.
 - `DateTime.Now`, `UtcNow` o `Today` en lógica → reloj inyectable. `TimeProvider` existe desde
   .NET 8, así que no hace falta esperar a subir de versión. No se arreglan de paso: se registran
   como punto.

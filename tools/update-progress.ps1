@@ -10,7 +10,7 @@ marcadores PROGRESS:BEGIN y PROGRESS:END. No toca ninguna otra parte del documen
     Reglas de cálculo:
       - Un punto cuenta como completado cuando su columna «Estado» contiene «hecho».
       - Las filas descartadas (peso «—») no computan ni como punto ni como peso, pero se
-        listan en el bloque para dejar constancia de la decisión del usuario.
+        listan en el bloque para dejar constancia del descarte.
       - Las barras se rellenan con el porcentaje truncado; los porcentajes se redondean a un
         decimal (con punto en la cabecera y las tablas, con coma en la prosa).
 
@@ -361,12 +361,12 @@ function Get-ProgressBlock {
     }
 
     if ($descartes.Count -gt 0) {
-        $fraseDescartes = '**Descartes (decisión del usuario):** el plan recoge **sólo mejoras de código**, sin ' +
+        $fraseDescartes = '**Descartes:** el plan recoge **sólo mejoras de código**, sin ' +
             'cambiar el comportamiento de la aplicación. Quedan fuera: ' + $listaDescartes + '. ' +
             'Su peso no computa, así que el porcentaje mide el trabajo que queda por hacer. '
     }
     else {
-        $fraseDescartes = '**Alcance (decisión del usuario):** el plan recoge **sólo mejoras de código**, sin ' +
+        $fraseDescartes = '**Alcance:** el plan recoge **sólo mejoras de código**, sin ' +
             'cambiar el comportamiento de la aplicación, así que el porcentaje mide el trabajo que queda por hacer. '
     }
 

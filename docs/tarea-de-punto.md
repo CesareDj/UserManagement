@@ -73,6 +73,12 @@ Siempre en este orden, y siempre lo llano primero:
   última», no «el usuario pide estar en la última». El motivo, cuando hay que nombrarlo, va en
   impersonal: «se acuerda subir», «se decide no tocar». Vale igual para la ficha y para el
   **Por qué** del punto en el plan, que los lee el mismo lector.
+- **Nada que no vaya a ejecutarse.** Antes de pedir una sobrecarga, un método auxiliar o una rama
+  nueva, la ficha dice **quién la llama**. Si la respuesta es «nadie todavía», el punto no existe:
+  KISS, YAGNI y DRY —lo simple primero, lo que no se necesita no se escribe y lo que ya está dos
+  veces se escribe una—. Un auxiliar que sólo usa la rama que acabas de inventar tampoco se
+  salva: sobran los dos. Código muerto compila, pasa la suite y no lo detecta nadie hasta que
+  alguien pregunta para qué está.
 - **Cuatro espacios, nunca tabuladores**, dentro de los bloques de código. El repo usa espacios
   y `dotnet format --verify-no-changes` lo comprueba: un tabulador pegado desde la tarea rompe
   la verificación.
