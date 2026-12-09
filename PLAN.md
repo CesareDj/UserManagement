@@ -36,21 +36,21 @@
 ## Progreso
 
 ```
-█████████████████████████████████░ 98.4 %
+██████████████████████████████████ 100 %
 ```
 
-> **98.4 %** — 60 de 61 de peso (34 de 35 puntos)
+> **100 %** — 61 de 61 de peso (35 de 35 puntos)
 
 | Bloque | Peso | Completado | Barra |
 |---|---|---|---|
-| **P1** | 61 | 60 de 61 (34/35 puntos) | ███████████████████░ 98.4 % |
-| **Total** | 61 | 60 de 61 (34/35 puntos) | ███████████████████████████████████████░ **98.4 %** |
+| **P1** | 61 | 61 de 61 (35/35 puntos) | ████████████████████ 100 % |
+| **Total** | 61 | 61 de 61 (35/35 puntos) | ████████████████████████████████████████ **100 %** |
 
 > El avance se mide por **peso** (esfuerzo relativo), no por número de puntos. Fuente de verdad:
 > la tabla de §1 (columnas **Peso** y **Estado**). **Descartes:** el plan recoge
 > **sólo mejoras de código**, sin cambiar el comportamiento de la aplicación. Quedan fuera:
 > P1-23. Su peso no computa, así que el porcentaje mide el trabajo que queda por hacer.
-> **Por iteración:** Parte I **60 de 61 (98,4 %)** — 34 de 35 puntos.
+> **Por iteración:** Parte I **61 de 61 (100,0 %)** — 35 de 35 puntos.
 
 <!-- PROGRESS:END -->
 
@@ -96,7 +96,7 @@
 | P1-32 | baja | Dos pruebas no llegan a llamar al servicio y otras dos son la misma | bajo | ██ | 2 | ✅ hecho (programador) | — |
 | P1-33 | baja | La validación de los cinco campos está escrita dos veces | bajo | █ | 1 | ✅ hecho (programador) | — |
 | P1-34 | baja | El país se busca distinguiendo mayúsculas en un sitio y sin distinguirlas en otro | bajo | █ | 1 | ✅ hecho (programador) | — |
-| P1-35 | baja | Dos `Any()` síncronos dentro de métodos asíncronos | bajo | █ | 1 | ⏳ pendiente | — |
+| P1-35 | baja | Dos `Any()` síncronos dentro de métodos asíncronos | bajo | █ | 1 | ✅ hecho (directa) | — |
 | P1-36 | baja | La ruta de la base de datos está escrita en el código | bajo | ██ | 2 | ✅ hecho (programador) | — |
 
 ---
@@ -648,6 +648,8 @@ y no se tocó nada más. P1-6 sigue `✅ hecho` y su ficha sigue archivada: lo q
 
 **Por qué.** Los dos métodos son `async` y el resto de sus consultas son asíncronas; estas dos bloquean el hilo mientras la base de datos responde. Contra una base local no se nota, pero es una consulta a la base de datos bloqueando dentro de un método que promete no bloquear. Es una línea por fichero, no cambia ninguna firma y no puede romper la compilación: por eso va de vía directa y su ficha se escribe al aplicarlo.
 
+**Nota de implementación.** Aplicado por vía directa. Las dos consultas quedan `await _context.Countries.AnyAsync(...)` y `await _context.Companies.AnyAsync(...)` con `ConfigureAwait(false)`, que no es adorno: `CA2007` está activo bajo `TreatWarningsAsErrors` y sin él el build falla. La línea real es la **73** en los dos ficheros y no la 76 que dice el «Qué» de arriba; no se reescribe el diagnóstico, que es la medida del momento en que se tomó, y la corrección queda aquí. Ni la firma, ni la excepción, ni el `throw;` cambian, así que las dos pruebas que cubren la rama siguen afirmando el mismo mensaje.
+
 ### P1-36 · La ruta de la base de datos está escrita en el código
 
 **Riesgo, peso, vía y ficheros:** bajo · 2 · vía tarea · `Program.cs`, `appsettings.json`
@@ -844,8 +846,8 @@ y no se tocó nada más. P1-6 sigue `✅ hecho` y su ficha sigue archivada: lo q
     mayúsculas según la ruta (P1-34). Las dos son de un fichero y de riesgo bajo, pero cambian lógica que
     las pruebas cubren: vía tarea, con su ficha cada una.
 20. Los dos `Any()` síncronos de los servicios de país y empresa (P1-35) son una línea por fichero, no
-    cambian firmas y no pueden romper la compilación: vía directa, y se quedan `⏳ pendiente` con la vía
-    anotada hasta que se pidan.
+   cambian firmas y no pueden romper la compilación: vía directa, y por eso se aplicó en el mismo
+   turno en que se pidió, con su ficha ya cerrada.
 21. La ruta de la base de datos vive en `Program.cs:18` (P1-36) y no hay sección `ConnectionStrings` que
     la sustituya. Moverla toca configuración y arranque, así que vía tarea: si la clave falta, la
     aplicación no levanta y hay que iterar.
@@ -872,6 +874,8 @@ combinado. El segundo barrido dejó ocho puntos abiertos (P1-29 a P1-36) y cuatr
 D-11); de los ocho se aplicaron siete y la tríada se volvió a pasar sobre el árbol combinado: build
 EXIT 0 con 0 diagnósticos, **44/44** pruebas en verde y format EXIT 0. Son 44 y no 45 porque P1-32
 borró una prueba duplicada byte a byte; el resto de menciones a 45/45 de este plan son la medida del
-momento en que se tomaron y no se reescriben. P1-35 sigue `⏳ pendiente` con su vía anotada. La tríada
+momento en que se tomaron y no se reescriben. P1-35, de vía directa, se aplicó en el mismo turno en
+que se pidió, y la tríada volvió a pasar después sobre el árbol combinado: build EXIT 0 con 0
+diagnósticos, **44/44** en verde y format EXIT 0. La tríada
 se pega tal cual sale tras cada uno. Una prueba en rojo que se declara verde es peor que una prueba en
 rojo.

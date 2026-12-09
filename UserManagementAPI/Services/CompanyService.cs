@@ -70,7 +70,7 @@ public class CompanyService(UserManagementDbContext context) : ICompanyService
         }
         catch (DbUpdateConcurrencyException)
         {
-            if (!_context.Companies.Any(e => e.Id == company.Id))
+            if (!await _context.Companies.AnyAsync(e => e.Id == company.Id).ConfigureAwait(false))
             {
                 throw new ArgumentException($"No company with ID {company.Id} exists.");
             }

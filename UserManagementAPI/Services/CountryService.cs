@@ -70,7 +70,7 @@ public class CountryService(UserManagementDbContext context) : ICountryService
         }
         catch (DbUpdateConcurrencyException)
         {
-            if (!_context.Countries.Any(e => e.Id == country.Id))
+            if (!await _context.Countries.AnyAsync(e => e.Id == country.Id).ConfigureAwait(false))
             {
                 throw new ArgumentException($"No country with ID {country.Id} exists.");
             }
