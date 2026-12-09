@@ -36,21 +36,21 @@
 ## Progreso
 
 ```
-██████████████████████████████░░░░ 90.0 %
+██████████████████████████████████ 100 %
 ```
 
-> **90.0 %** — 36 de 40 de peso (19 de 21 puntos)
+> **100 %** — 40 de 40 de peso (21 de 21 puntos)
 
 | Bloque | Peso | Completado | Barra |
 |---|---|---|---|
-| **P1** | 40 | 36 de 40 (19/21 puntos) | ██████████████████░░ 90.0 % |
-| **Total** | 40 | 36 de 40 (19/21 puntos) | ████████████████████████████████████░░░░ **90.0 %** |
+| **P1** | 40 | 40 de 40 (21/21 puntos) | ████████████████████ 100 % |
+| **Total** | 40 | 40 de 40 (21/21 puntos) | ████████████████████████████████████████ **100 %** |
 
 > El avance se mide por **peso** (esfuerzo relativo), no por número de puntos. Fuente de verdad:
 > la tabla de §1 (columnas **Peso** y **Estado**). **Alcance (decisión del usuario):** el plan
 > recoge **sólo mejoras de código**, sin cambiar el comportamiento de la aplicación, así que el
 > porcentaje mide el trabajo que queda por hacer. **Por iteración:** Parte I
-> **36 de 40 (90,0 %)** — 19 de 21 puntos.
+> **40 de 40 (100,0 %)** — 21 de 21 puntos.
 
 <!-- PROGRESS:END -->
 
@@ -80,9 +80,9 @@
 | P1-16 | media | `CA1707` se apaga sólo en el proyecto de pruebas | bajo | █ | 1 | ✅ hecho (analista) | — |
 | P1-17 | baja | `BuildMockDbSet` comprueba el nulo que recibe | bajo | █ | 1 | ✅ hecho (analista) | — |
 | P1-18 | media | El contexto de pruebas se libera al acabar cada prueba | medio | ██ | 2 | ✅ hecho (analista) | — |
-| P1-19 | alta | La prueba `GetUserAsync` no comprueba nada porque el guardado está simulado | bajo | ██ | 2 | ⏳ pendiente | — |
+| P1-19 | alta | La prueba `GetUserAsync` no comprueba nada porque el guardado está simulado | bajo | ██ | 2 | ✅ hecho | 01af971 |
 | P1-20 | media | Diez ficheros incumplen el `charset` y el salto de línea que declara `.editorconfig` | bajo | ██ | 2 | ✅ hecho (analista) | — |
-| P1-21 | alta | La prueba siembra un usuario con país y empresa que no existen | bajo | ██ | 2 | ⏳ pendiente | — |
+| P1-21 | alta | La prueba siembra un usuario con país y empresa que no existen | bajo | ██ | 2 | ✅ hecho | 01af971 |
 
 ---
 

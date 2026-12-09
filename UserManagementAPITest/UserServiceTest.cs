@@ -28,7 +28,7 @@ public class UserServiceTests : IDisposable
         _ = _contextMock.Setup(x => x.Users).Returns(_context.Users);
         _ = _contextMock.Setup(x => x.Countries).Returns(_context.Countries);
         _ = _contextMock.Setup(x => x.Companies).Returns(_context.Companies);
-        _ = _contextMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
+        _ = _contextMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns((CancellationToken ct) => _context.SaveChangesAsync(ct));
         _ = _contextMock.Setup(x => x.Database).Returns(_context.Database);
 
         _userService = new UserService(_contextMock.Object);
@@ -90,6 +90,11 @@ public class UserServiceTests : IDisposable
     public async Task GetUserAsync_ReturnsUser_WhenUserExists()
     {
         // Arrange
+        var country = new Country { Id = 1, Name = "ES" };
+        var company = new Company { Id = 1, Name = "ACME" };
+        _ = _contextMock.Object.Countries.Add(country);
+        _ = _contextMock.Object.Companies.Add(company);
+
         var user = new User { Id = 1, Email = "a@a.com", First = "A", Last = "B", CountryId = 1, CompanyId = 1 };
         _ = _contextMock.Object.Users.Add(user);
         _ = await _contextMock.Object.SaveChangesAsync();
