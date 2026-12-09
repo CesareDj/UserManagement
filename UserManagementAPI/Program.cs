@@ -6,6 +6,8 @@ using UserManagementAPI.Services;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddSingleton(TimeProvider.System);
+
 // Add services to the container.
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
@@ -54,7 +56,7 @@ if (app.Environment.IsDevelopment())
 using (IServiceScope scope = app.Services.CreateScope())
 {
     UserManagementDbContext dbContext = scope.ServiceProvider.GetRequiredService<UserManagementDbContext>();
-    dbContext.Database.Migrate();
+    await dbContext.Database.MigrateAsync().ConfigureAwait(false);
 
     IDatabaseInitializationService databaseInitializationService = scope.ServiceProvider.GetRequiredService<IDatabaseInitializationService>();
     await databaseInitializationService.InitializeAsync().ConfigureAwait(false);
@@ -68,4 +70,4 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.Run();
+await app.RunAsync().ConfigureAwait(false);

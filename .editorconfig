@@ -491,3 +491,11 @@ indent_size = 2
 [*.resx]
 indent_style = space
 indent_size = 2
+
+# CA1707 ("los identificadores no deben contener guiones bajos") protege la superficie
+# publica de una biblioteca. Los metodos de prueba no son superficie publica: el nombre
+# Metodo_Escenario_Esperado es la convencion de xUnit y es lo que hace legible el informe
+# de pruebas. Se desactiva solo en el proyecto de pruebas y solo para esa regla; el resto
+# del conjunto estricto (P1-7) sigue en error en todos los ficheros.
+[UserManagementAPITest/*.cs]
+dotnet_diagnostic.CA1707.severity = none

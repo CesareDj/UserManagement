@@ -1,4 +1,4 @@
-﻿namespace UserManagementAPI.Models;
+namespace UserManagementAPI.Models;
 
 public class User : BaseEntity
 {

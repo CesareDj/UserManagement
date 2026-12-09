@@ -101,15 +101,19 @@ public class UserService(UserManagementDbContext context) : IUserService
         return user;
     }
 
-    public async Task<List<User>> CreateUsersAsync(List<UserDto> userDtos)
+    public async Task<IReadOnlyList<User>> CreateUsersAsync(IEnumerable<UserDto> userDtos)
     {
-        if (userDtos == null || userDtos.Count == 0)
+        ArgumentNullException.ThrowIfNull(userDtos);
+
+        List<UserDto> dtos = [.. userDtos];
+
+        if (dtos.Count == 0)
         {
             throw new ArgumentException("La lista de UserDto no puede ser nula o vacía.");
         }
 
         // Validar todos los DTOs antes de procesar
-        foreach (UserDto userDto in userDtos)
+        foreach (UserDto userDto in dtos)
         {
             if (string.IsNullOrEmpty(userDto.Email) || string.IsNullOrEmpty(userDto.First) || string.IsNullOrEmpty(userDto.Last) || string.IsNullOrEmpty(userDto.Country) || string.IsNullOrEmpty(userDto.Company))
             {
@@ -118,8 +122,8 @@ public class UserService(UserManagementDbContext context) : IUserService
         }
 
         // Extraer nombres únicos de países y empresas
-        var uniqueCountryNames = userDtos.Select(d => d.Country!).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var uniqueCompanyNames = userDtos.Select(d => d.Company!).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var uniqueCountryNames = dtos.Select(d => d.Country!).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var uniqueCompanyNames = dtos.Select(d => d.Company!).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         // Consultar países y empresas existentes en una sola query cada uno
         Dictionary<string, Country> existingCountries = await _context.Countries
@@ -156,9 +160,9 @@ public class UserService(UserManagementDbContext context) : IUserService
         _ = await _context.SaveChangesAsync().ConfigureAwait(false);
 
         // Construir usuarios en memoria
-        List<User> users = new(userDtos.Count);
+        List<User> users = new(dtos.Count);
 
-        foreach (UserDto userDto in userDtos)
+        foreach (UserDto userDto in dtos)
         {
             User user = new()
             {
@@ -189,14 +193,18 @@ public class UserService(UserManagementDbContext context) : IUserService
         return users;
     }
 
-    public async Task<List<User>> CreateUsersAsync(List<User> users)
+    public async Task<IReadOnlyList<User>> CreateUsersAsync(IEnumerable<User> users)
     {
-        if (users == null || users.Count == 0)
+        ArgumentNullException.ThrowIfNull(users);
+
+        List<User> nuevos = [.. users];
+
+        if (nuevos.Count == 0)
         {
             throw new ArgumentException("La lista de usuarios no puede ser nula o vacía.");
         }
 
-        foreach (User user in users)
+        foreach (User user in nuevos)
         {
             if (string.IsNullOrEmpty(user.Email) || string.IsNullOrEmpty(user.First) || string.IsNullOrEmpty(user.Last) || user.CountryId == 0 || user.CompanyId == 0)
             {
@@ -212,10 +220,10 @@ public class UserService(UserManagementDbContext context) : IUserService
             }
         }
 
-        _context.Users.AddRange(users);
+        _context.Users.AddRange(nuevos);
         _ = await _context.SaveChangesAsync().ConfigureAwait(false);
 
-        return users;
+        return nuevos;
     }
 
     public async Task<User?> UpdateUserAsync(User user)

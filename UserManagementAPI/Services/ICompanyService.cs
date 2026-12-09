@@ -1,4 +1,4 @@
-﻿using UserManagementAPI.DTOs;
+using UserManagementAPI.DTOs;
 using UserManagementAPI.Models;
 
 namespace UserManagementAPI.Services;

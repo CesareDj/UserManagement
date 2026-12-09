@@ -1,4 +1,4 @@
-﻿namespace UserManagementAPI.DTOs;
+namespace UserManagementAPI.DTOs;
 
 public class UserDto
 {

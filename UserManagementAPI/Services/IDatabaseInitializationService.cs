@@ -1,4 +1,4 @@
-﻿namespace UserManagementAPI.Services;
+namespace UserManagementAPI.Services;
 
 public interface IDatabaseInitializationService
 {

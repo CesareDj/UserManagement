@@ -6,12 +6,21 @@ namespace UserManagementAPI.Data;
 
 public class UserManagementDbContext : DbContext
 {
-    public UserManagementDbContext(DbContextOptions<UserManagementDbContext> options) : base(options)
+    private readonly TimeProvider _timeProvider;
+
+    public UserManagementDbContext(DbContextOptions<UserManagementDbContext> options)
+        : this(options, TimeProvider.System)
     {
+    }
+
+    public UserManagementDbContext(DbContextOptions<UserManagementDbContext> options, TimeProvider timeProvider) : base(options)
+    {
+        _timeProvider = timeProvider;
     }
 
     public UserManagementDbContext()
     {
+        _timeProvider = TimeProvider.System;
     }
 
     public virtual DbSet<Country> Countries { get; set; } = null!;
@@ -20,6 +29,8 @@ public class UserManagementDbContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
+        ArgumentNullException.ThrowIfNull(optionsBuilder);
+
         if (!optionsBuilder.IsConfigured)
         {
             _ = optionsBuilder.UseSqlite("Data Source=UserManagement.db");
@@ -28,7 +39,7 @@ public class UserManagementDbContext : DbContext
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        DateTime currentTime = DateTime.Now;
+        DateTime currentTime = _timeProvider.GetLocalNow().LocalDateTime;
 
         foreach (EntityEntry? entry in ChangeTracker.Entries().Where(e => e.State == EntityState.Added))
         {

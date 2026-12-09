@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Moq;
 using Moq.EntityFrameworkCore;
 using UserManagementAPI.Data;
@@ -9,28 +9,44 @@ using Xunit;
 
 namespace UserManagementAPITest;
 
-public class UserServiceTests
+public class UserServiceTests : IDisposable
 {
     private readonly UserService _userService;
+    private readonly UserManagementDbContext _context;
     private readonly Mock<UserManagementDbContext> _contextMock;
 
     public UserServiceTests()
     {
-        var dbName = Guid.NewGuid().ToString();
+        string dbName = Guid.NewGuid().ToString();
 
         DbContextOptions<UserManagementDbContext> options = new DbContextOptionsBuilder<UserManagementDbContext>()
             .UseInMemoryDatabase(databaseName: dbName)
             .Options;
 
-        var context = new UserManagementDbContext(options);
+        _context = new UserManagementDbContext(options);
         _contextMock = new Mock<UserManagementDbContext>();
-        _ = _contextMock.Setup(x => x.Users).Returns(context.Users);
-        _ = _contextMock.Setup(x => x.Countries).Returns(context.Countries);
-        _ = _contextMock.Setup(x => x.Companies).Returns(context.Companies);
+        _ = _contextMock.Setup(x => x.Users).Returns(_context.Users);
+        _ = _contextMock.Setup(x => x.Countries).Returns(_context.Countries);
+        _ = _contextMock.Setup(x => x.Companies).Returns(_context.Companies);
         _ = _contextMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
-        _ = _contextMock.Setup(x => x.Database).Returns(context.Database);
+        _ = _contextMock.Setup(x => x.Database).Returns(_context.Database);
 
         _userService = new UserService(_contextMock.Object);
+    }
+
+    public void Dispose()
+    {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _context.Dispose();
+            _contextMock.Object.Dispose();
+        }
     }
 
     [Fact]
@@ -287,7 +303,7 @@ public class UserServiceTests
     public async Task DeleteUserAsync_ReturnsNull_WhenUserDoesNotExist()
     {
         // Arrange
-        var id = 1;
+        int id = 1;
 
         // Act
         User? result = await _userService.DeleteUserAsync(id);
@@ -324,7 +340,7 @@ public class UserServiceTests
         var service = new UserService(context);
 
         // Act
-        var result = await service.AnyUserExistsAsync();
+        bool result = await service.AnyUserExistsAsync();
 
         // Assert
         Assert.False(result);
@@ -345,7 +361,7 @@ public class UserServiceTests
         var service = new UserService(context);
 
         // Act
-        var result = await service.AnyUserExistsAsync();
+        bool result = await service.AnyUserExistsAsync();
 
         // Assert
         Assert.True(result);

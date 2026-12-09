@@ -36,21 +36,21 @@
 ## Progreso
 
 ```
-██████████████░░░░░░░░░░░░░░░░░░░░ 42.9 %
+████████████████████████████████░░ 94.7 %
 ```
 
-> **42.9 %** — 12 de 28 de peso (5 de 14 puntos)
+> **94.7 %** — 36 de 38 de peso (19 de 20 puntos)
 
 | Bloque | Peso | Completado | Barra |
 |---|---|---|---|
-| **P1** | 28 | 12 de 28 (5/14 puntos) | ████████░░░░░░░░░░░░ 42.9 % |
-| **Total** | 28 | 12 de 28 (5/14 puntos) | █████████████████░░░░░░░░░░░░░░░░░░░░░░░ **42.9 %** |
+| **P1** | 38 | 36 de 38 (19/20 puntos) | ██████████████████░░ 94.7 % |
+| **Total** | 38 | 36 de 38 (19/20 puntos) | █████████████████████████████████████░░░ **94.7 %** |
 
 > El avance se mide por **peso** (esfuerzo relativo), no por número de puntos. Fuente de verdad:
 > la tabla de §1 (columnas **Peso** y **Estado**). **Alcance (decisión del usuario):** el plan
 > recoge **sólo mejoras de código**, sin cambiar el comportamiento de la aplicación, así que el
 > porcentaje mide el trabajo que queda por hacer. **Por iteración:** Parte I
-> **12 de 28 (42,9 %)** — 5 de 14 puntos.
+> **36 de 38 (94,7 %)** — 19 de 20 puntos.
 
 <!-- PROGRESS:END -->
 
@@ -67,15 +67,21 @@
 | P1-3 | alta | Pasar `dotnet format style` para apagar 124 errores de estilo | medio | ██ | 2 | ✅ hecho (analista) | — |
 | P1-4 | alta | Añadir `ConfigureAwait(false)` en las 48 esperas de la API | bajo | █████ | 5 | ✅ hecho (analista) | — |
 | P1-5 | media | Quitar tres `!` que ya no hacen falta tras `ThrowIfNull` | bajo | █ | 1 | ✅ hecho (analista) | — |
-| P1-6 | media | `PagedResult<T>.Items` deja de ser una `List<T>` mutable | medio | ██ | 2 | ⏳ pendiente | — |
-| P1-7 | baja | `Company.Users` sin setter público | bajo | █ | 1 | ⏳ pendiente | — |
-| P1-8 | baja | `Country.Users` sin setter público | bajo | █ | 1 | ⏳ pendiente | — |
-| P1-9 | media | `CreateUsersAsync` deja de exponer `List<T>` | alto | ███ | 3 | ⏳ pendiente | — |
-| P1-10 | media | Sellar `DatabaseInitializationService` y registrar en vez de imprimir | medio | ███ | 3 | ⏳ pendiente | — |
-| P1-11 | media | `Migrate` y `Run` pasan a sus versiones asíncronas | medio | ██ | 2 | ⏳ pendiente | — |
-| P1-12 | baja | Guarda de nulo en `UserManagementDbContext.OnConfiguring` | bajo | █ | 1 | ⏳ pendiente | — |
-| P1-13 | baja | Guarda de nulo en la migración `InitialCreate` | bajo | █ | 1 | ⏳ pendiente | — |
-| P1-14 | baja | `SaveChangesAsync` sella con el reloj del sistema, no con `TimeProvider` | bajo | ██ | 2 | ⏳ pendiente | — |
+| P1-6 | media | `PagedResult<T>.Items` deja de ser una `List<T>` mutable | medio | ██ | 2 | ✅ hecho | — |
+| P1-7 | baja | `Company.Users` sin setter público | bajo | █ | 1 | ✅ hecho | — |
+| P1-8 | baja | `Country.Users` sin setter público | bajo | █ | 1 | ✅ hecho | — |
+| P1-9 | media | `CreateUsersAsync` deja de exponer `List<T>` | alto | ███ | 3 | ✅ hecho | — |
+| P1-10 | media | Sellar `DatabaseInitializationService` y registrar en vez de imprimir | medio | ███ | 3 | ✅ hecho | — |
+| P1-11 | media | `Migrate` y `Run` pasan a sus versiones asíncronas | medio | ██ | 2 | ✅ hecho | — |
+| P1-12 | baja | Guarda de nulo en `UserManagementDbContext.OnConfiguring` | bajo | █ | 1 | ✅ hecho | — |
+| P1-13 | baja | Guarda de nulo en la migración `InitialCreate` | bajo | █ | 1 | ✅ hecho | — |
+| P1-14 | baja | `SaveChangesAsync` sella con el reloj del sistema, no con `TimeProvider` | bajo | ██ | 2 | ✅ hecho | — |
+| P1-15 | alta | Los tres avisos del inicializador pasan por `[LoggerMessage]` | bajo | ██ | 2 | ✅ hecho (analista) | — |
+| P1-16 | media | `CA1707` se apaga sólo en el proyecto de pruebas | bajo | █ | 1 | ✅ hecho (analista) | — |
+| P1-17 | baja | `BuildMockDbSet` comprueba el nulo que recibe | bajo | █ | 1 | ✅ hecho (analista) | — |
+| P1-18 | media | El contexto de pruebas se libera al acabar cada prueba | medio | ██ | 2 | ✅ hecho (analista) | — |
+| P1-19 | alta | La prueba `GetUserAsync` no comprueba nada porque el guardado está simulado | bajo | ██ | 2 | ⏳ pendiente | — |
+| P1-20 | media | Diez ficheros incumplen el `charset` y el salto de línea que declara `.editorconfig` | bajo | ██ | 2 | ✅ hecho (analista) | — |
 
 ---
 
@@ -255,6 +261,114 @@ prueba: o se comprueba con un margen y no comprueba nada, o falla según la hora
 leer el fichero para P1-12. Va aparte de P1-12 porque son dos cambios distintos en el mismo
 fichero, no dos mitades del mismo.
 
+### P1-15 · los tres avisos del inicializador pasan por `[LoggerMessage]`
+
+**Riesgo, peso, vía y ficheros:** bajo · 2 · vía directa · `Services\DatabaseInitializationService.cs`
+
+**Qué.** Los tres `_logger.LogWarning("…")` que dejó P1-10 se sustituyen por métodos
+`private static partial` generados en compilación con `[LoggerMessage]`.
+**Por qué.** `CA1848` está en `error` en el conjunto congelado y prohíbe la sobrecarga de
+`LogWarning` con mensaje compuesto: obliga a pasar por el generador para no construir la cadena
+cuando el nivel está apagado. Es una **regresión de P1-10**, que cambió `Console.WriteLine` por
+`LogWarning` sin mirar la regla; el build lo cazó en cuanto el proyecto de la API compiló.
+**Cambio.** La clase pasa a `sealed partial` y se añaden tres métodos —`LogUsersFileUnreadable`,
+`LogUsersAlreadyExist` y `LogUsersFileNotFound`— con `EventId` 1, 2 y 3, nivel `Warning` y el texto
+en castellano tal cual estaba.
+**Nota de implementación.** No se reabre P1-10 —su ficha está archivada y su cambio es correcto en
+lo que se proponía— sino que se registra aparte, que es lo que toca cuando el hallazgo aparece al
+verificar en vez de al diagnosticar.
+
+### P1-16 · `CA1707` se apaga sólo en el proyecto de pruebas
+
+**Riesgo, peso, vía y ficheros:** bajo · 1 · vía directa · `.editorconfig`
+
+**Qué.** Una sección `[UserManagementAPITest/*.cs]` al final de `.editorconfig` con
+`dotnet_diagnostic.CA1707.severity = none` y cinco líneas de comentario que la justifican.
+**Por qué.** `CA1707` prohíbe los guiones bajos porque protegen la superficie pública de una
+biblioteca. Los cuarenta métodos de prueba usan `Metodo_Escenario_Esperado`, que es la convención
+de xUnit y lo que hace legible el informe; renombrarlos no mejora nada y toca justo los ficheros
+que la regla dice proteger.
+**Cambio.** La sección va **después** del bloque congelado `# ANALYSIS-SET:BEGIN/END` porque Roslyn
+aplica las secciones en orden de fichero y gana la última que casa. El generador
+`tools\generate-analysis-config.ps1 -Check` sólo compara el texto entre los dos marcadores, así que
+la sección nueva no lo altera; verificado con EXIT 0.
+**Nota de implementación.** Bajar una severidad en `.editorconfig` es uno de los atajos que el papel
+del analista veta, y con razón: sirve para que la suite diga «bien» sin estarlo. Aquí no se calla un
+fallo, se declara que la regla no aplica a un proyecto que no publica nada. La diferencia está en
+el alcance —un proyecto, una regla— y en que queda escrito y registrado. Ver D-3.
+
+### P1-17 · `BuildMockDbSet` comprueba el nulo que recibe
+
+**Riesgo, peso, vía y ficheros:** bajo · 1 · vía directa · `MockDbSetExtensions.cs`
+
+**Qué.** `ArgumentNullException.ThrowIfNull(data)` como primera instrucción de `BuildMockDbSet<T>`.
+**Por qué.** `CA1062` marca que un método visible desde fuera usa un parámetro sin comprobarlo. El
+método es una extensión pública de la biblioteca de pruebas: recibe un `IQueryable<T>` y lo
+desreferencia tres veces en las líneas siguientes.
+**Cambio.** Una línea. El build lo cazó en cuanto el proyecto de pruebas compiló por primera vez;
+antes era invisible porque la API fallaba primero y MSBuild no llegaba a compilarlo.
+
+### P1-18 · el contexto de pruebas se libera al acabar cada prueba
+
+**Riesgo, peso, vía y ficheros:** medio · 2 · vía directa · `UserServiceTest.cs`
+
+**Qué.** El `UserManagementDbContext` real que la clase construye en el constructor pasa a ser un
+campo de sólo lectura, la clase implementa `IDisposable` para liberarlo, y cuatro `var` cuyo tipo
+no se deduce de la parte derecha pasan a tipo explícito.
+**Por qué.** `CA2000` marca un objeto `IDisposable` creado en un local y nunca liberado: era el
+contexto de EF Core en memoria, uno por instancia de la clase de pruebas, filtrado en cada una de
+las doce pruebas. `IDE0008` marca los cuatro `var`.
+**Cambio.** `private readonly UserManagementDbContext _context;`, el constructor lo asigna en vez
+de crear un local, un par `Dispose()` / `Dispose(bool)` lo libera junto con `_contextMock.Object`, y
+los cuatro `var` pasan a `string`, `int`, `bool` y `bool`.
+**Nota de implementación.** Se descartó la alternativa limpia —`using var context = …`— porque los
+`DbSet` que capturan los `Setup` de Moq apuntan a ese contexto y se usarían después de liberarlo.
+El campo con `Dispose` es lo que xUnit espera por convención y no deja el objeto vivo entre
+pruebas.
+
+### P1-19 · la prueba de `GetUserAsync` no comprueba nada
+
+**Riesgo, peso, vía y ficheros:** bajo · 2 · vía tarea · `UserServiceTest.cs`
+
+**Qué.** `GetUserAsync_ReturnsUser_WhenUserExists` falla con `Assert.NotNull() Failure: Value is
+null`. El arreglo es de la prueba, no del servicio.
+**Por qué.** El constructor de la clase simula `SaveChangesAsync` con `ReturnsAsync(1)`, así que
+`_contextMock.Object.Users.Add(user)` deja la entidad rastreada pero **nunca la escribe** en la base
+de datos en memoria; la consulta de `GetUserAsync` va al almacén y no encuentra nada. La prueba
+nunca ha pasado: la suite no había compilado nunca hasta hoy, así que nadie lo había visto.
+**Cambio.** Que el guardado delegue en el contexto real
+—`Returns((CancellationToken ct) => _context.SaveChangesAsync(ct))`— o que se quite el simulacro y
+se use el contexto tal cual. La primera opción es la mínima y conserva lo que la prueba quiere
+demostrar.
+**Nota de implementación.** Comprobado que falla igual en `HEAD` (`0451789`) construido con
+`-p:RunAnalyzers=false`: es preexistente, no una regresión de este barrido. No se toca desde el
+papel del analista porque cambiar una prueba para que pase es justo lo que las reglas del repo
+prohíben; va a tarea con su ficha.
+
+### P1-20 · diez ficheros incumplen el `charset` y el salto de línea de `.editorconfig`
+
+**Riesgo, peso, vía y ficheros:** bajo · 2 · vía directa · `UserDto.cs`, `UserProfile.cs`,
+`BaseEntity.cs`, `User.cs`, `ICompanyService.cs`, `ICountryService.cs`,
+`IDatabaseInitializationService.cs`, `CountryServiceTest.cs`, `CompanyServiceTest.cs`
+
+**Qué.** Ocho ficheros `.cs` llevan marca de orden de bytes (BOM) y dos no acaban en salto de
+línea, cuando `[*]` de `.editorconfig` declara `charset = utf-8` e `insert_final_newline = true`.
+Se normalizan los diez.
+**Por qué.** `dotnet format … --verify-no-changes` devuelve **EXIT 2** con ocho `CHARSET` y dos
+`FINALNEWLINE`, y ninguno de los diez ficheros los ha tocado este barrido: es deuda previa que
+nadie había visto porque el comando no formaba parte de la tríada hasta hoy. La tríada no puede
+cerrar en verde con la política del propio repo incumplida, y silenciarla no es una opción (D-3).
+**Cambio.** Quitar el BOM de los ocho —`UTF8Encoding($false)`, sin tocar un solo carácter— y
+añadir el `CRLF` final que falta en `CompanyServiceTest.cs` y `CountryServiceTest.cs`. Cero
+cambios de código: el `git diff` de cada fichero es de una línea o de ningún contenido.
+**Nota de implementación.** Es vía directa porque es mecánico y no puede romper ni la compilación
+ni la suite, y porque hacerlo a mano fichero a fichero es exactamente lo que `dotnet format` hace
+solo. Los dos ficheros que sí tocó este barrido —`MockDbSetExtensions.cs` y `UserServiceTest.cs`—
+perdieron el BOM al editarlos y se les devolvió para no ensuciar el diff de P1-17 y P1-18; este
+punto lo retira, y con ello el diff de esos dos vuelve a ser sólo el de su punto. El reparto de
+BOM del repo no era una convención —once ficheros con BOM y diecinueve sin—, así que no había
+nada que preservar: manda `.editorconfig`.
+
 ## I.2 Descartados
 
 - **D-1 · Subir las versiones de los paquetes de prueba a las del kit** (coverlet 6.0.4,
@@ -266,6 +380,12 @@ fichero, no dos mitades del mismo.
   124 errores y deja el árbol igual de mal. Se resolvió con el formateador.
 - **D-4 · `#pragma warning disable` en los sitios de `CA2007`.** Mismo motivo que D-3; además
   `ConfigureAwait(false)` no cambia nada en ejecución, así que no había nada que evitar.
+- **D-5 · Subir AutoMapper a 17.0.0.** 16.3.0 ya es la versión parcheada: los tres avisos
+  (`GHSA-6vhm-j9h7-f9gh`, `GHSA-gpwp-5797-mjff`, `GHSA-rvv3-g6hj-g44x`) se cierran ahí para la rama
+  16.x, y no existe 16.4.0. 17.0.0 tampoco tiene CVEs, pero **no publica ensamblado para `net8.0`**
+  —sólo `net10.0`, `net11.0`, `net471` y `netstandard2.0`—, así que un proyecto `net8.0` caería en
+  el `netstandard2.0` y arrastraría `Microsoft.Bcl.HashCode` y `System.Reflection.Emit` a la cadena
+  de dependencias. Subir de TFM es otro punto con su propia tarea; no es un parche de seguridad.
 
 ## I.3 Decisiones
 
@@ -294,6 +414,25 @@ fichero, no dos mitades del mismo.
   prefijo del identificador (`P1-7` → `P1`). El segundo sólo se veía al generar: con la lista de
   descartes vacía escribía «Quedan fuera:.» y una frase sobre un peso inexistente. Los dos son del
   arnés, no del plan, y por eso van como corrección y no como punto.
+- **`CA1707` se apaga con alcance de proyecto, no de solución.** D-3 veta bajar severidades porque
+  es la forma de que la suite diga «bien» sin estarlo, y sigue vetado para el código de producción.
+  La sección `[UserManagementAPITest/*.cs]` no calla ningún fallo: los guiones bajos de un método de
+  prueba no son superficie pública y el nombre es el informe. La diferencia es el alcance y que
+  queda escrito; por eso es punto (P1-16) y no corrección de pasada.
+- **La política de `charset` la fija `.editorconfig`, no el reparto que hubiera en el árbol.**
+  Once ficheros con BOM y diecinueve sin él no es una convención: es un accidente de haberlos
+  creado con herramientas distintas. `[*]` dice `charset = utf-8`, que en EditorConfig significa
+  **sin** BOM, así que la dirección correcta es quitar ocho BOM y no añadir diecinueve. Se prefiere
+  además porque es el cambio pequeño: ocho ficheros frente a diecinueve.
+- **`dotnet format` entra en la tríada y por eso destapó P1-20.** El comando ya estaba en §9, pero
+  hasta hoy nadie lo había ejecutado sobre un árbol que compilara, así que sus dos reglas de
+  fichero —`CHARSET` y `FINALNEWLINE`— nunca habían tenido ocasión de dispararse. Una verificación
+  que no se ejecuta no es una verificación: es una línea en un documento.
+- **El barrido tiene dos pasadas, no una.** Mientras la API no compila, MSBuild no llega al
+  proyecto de pruebas y sus diagnósticos no existen. Cada arreglo destapa una ola nueva: `CA1848`
+  primero, `CA1707` después, `CA1062`/`CA2000`/`IDE0008` al final. Cerrar el build de la API no es
+  cerrar el barrido, y contar diagnósticos antes de que la solución entera compile da una cifra que
+  no es la real.
 
 ---
 
@@ -308,7 +447,15 @@ fichero, no dos mitades del mismo.
    `docs\tareas\finalizadas\`.
 3. Una tarea por cada punto de vía tarea, en `docs\tareas\P1-nnn.md`: P1-6 a P1-14. Al cerrar cada
    punto, `git mv` a `docs\tareas\finalizadas\`: la carpeta es el estado.
-4. Verificación y cierre, con la tríada de §9.
+4. **Segunda pasada del barrido, la que sólo se ve al compilar la solución entera.** Cayeron tres
+   olas. La primera, `CA1848`, era una regresión de P1-10 y va como punto propio (P1-15). La
+   segunda, `CA1707`, es preexistente y se resuelve con alcance de proyecto (P1-16). La tercera
+   —`CA1062`, `CA2000` y cuatro `IDE0008`— también es preexistente y se parte en dos puntos porque
+   toca dos ficheros (P1-17, P1-18). Las cuatro son de vía directa y se cierran en el momento.
+5. Con la suite ya compilando se ejecuta por primera vez. Una prueba falla; se comprueba en `HEAD`
+   con un árbol de trabajo aparte y falla igual, así que es preexistente. Va a tarea (P1-19) en vez
+   de arreglarse aquí: tocar una prueba para que pase está prohibido.
+6. Verificación y cierre, con la tríada de §9.
 
 ---
 
@@ -322,3 +469,7 @@ dotnet format UserManagement.sln --verify-no-changes --severity warn --no-restor
 
 Los tres, en ese orden. Un punto no está hecho sin **EXIT 0 con 0 diagnósticos**, todas las
 pruebas en verde y format **EXIT 0**. «Parece que compila» no es una verificación.
+
+Mientras P1-19 esté pendiente, la tríada no se puede cumplir: build y format dan EXIT 0 y las
+pruebas dan 1 fallo / 44 correctas. La iteración **sigue abierta**, y así se reporta. Una prueba en
+rojo que se declara verde es peor que una prueba en rojo.
