@@ -68,6 +68,11 @@ Siempre en este orden, y siempre lo llano primero:
 
 ## Reglas de escritura
 
+- **Nadie es «el usuario».** La ficha la lee el cliente o quien mantenga el código mañana, y para
+  ese lector quien encarga y quien escribe son la misma voz. Se escribe «hay que estar a la
+  última», no «el usuario pide estar en la última». El motivo, cuando hay que nombrarlo, va en
+  impersonal: «se acuerda subir», «se decide no tocar». Vale igual para la ficha y para el
+  **Por qué** del punto en el plan, que los lee el mismo lector.
 - **Cuatro espacios, nunca tabuladores**, dentro de los bloques de código. El repo usa espacios
   y `dotnet format --verify-no-changes` lo comprueba: un tabulador pegado desde la tarea rompe
   la verificación.

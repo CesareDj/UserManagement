@@ -133,6 +133,11 @@ fichero `docs\tareas\P1-nnn.md`, con el formato de `docs\tarea-de-punto.md`. Una
 de producción como mucho. Nada más en ese turno. Los de vía directa no generan fichero hasta que
 los aplicas: entonces lo escribes ya archivado.
 
+Al escribir la ficha y el **Por qué** del punto, **no hay tercera persona**: quien encarga y quien
+escribe son la misma voz de cara a quien lea el cliente, así que se escribe «hay que estar a la
+última», no «el usuario pide estar a la última». El motivo, en impersonal cuando haya que
+nombrarlo.
+
 Si el usuario pidió **arreglar** y hay puntos de vía directa, ciérralos: aplicación + verificación +
 marca en el plan, todo en ese turno. Si sólo pidió **revisar**, se quedan registrados y en paz.
 
