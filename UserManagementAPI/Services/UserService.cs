@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using UserManagementAPI.Data;
 using UserManagementAPI.DTOs;
@@ -9,6 +10,18 @@ public class UserService(UserManagementDbContext context) : IUserService
 {
     private readonly UserManagementDbContext _context = context;
 
+    private static readonly Expression<Func<User, UserResponse>> ToResponse = u => new UserResponse
+    {
+        Id = u.Id,
+        Email = u.Email,
+        First = u.First,
+        Last = u.Last,
+        CountryName = u.Country != null ? u.Country.Name : string.Empty,
+        CompanyName = u.Company != null ? u.Company.Name : string.Empty,
+        CreatedAt = u.CreatedAt,
+        UpdatedAt = u.UpdatedAt
+    };
+
     public async Task<bool> AnyUserExistsAsync() => await _context.Users.AnyAsync().ConfigureAwait(false);
 
     public IAsyncEnumerable<UserResponse> GetUsersAsync()
@@ -16,17 +29,7 @@ public class UserService(UserManagementDbContext context) : IUserService
         return _context.Users
             .AsNoTracking()
             .OrderBy(u => u.Id)
-            .Select(u => new UserResponse
-            {
-                Id = u.Id,
-                Email = u.Email,
-                First = u.First,
-                Last = u.Last,
-                CountryName = u.Country != null ? u.Country.Name : string.Empty,
-                CompanyName = u.Company != null ? u.Company.Name : string.Empty,
-                CreatedAt = u.CreatedAt,
-                UpdatedAt = u.UpdatedAt
-            })
+            .Select(ToResponse)
             .AsAsyncEnumerable();
     }
 
@@ -35,17 +38,7 @@ public class UserService(UserManagementDbContext context) : IUserService
         return await _context.Users
             .AsNoTracking()
             .Where(u => u.Id == id)
-            .Select(u => new UserResponse
-            {
-                Id = u.Id,
-                Email = u.Email,
-                First = u.First,
-                Last = u.Last,
-                CountryName = u.Country != null ? u.Country.Name : string.Empty,
-                CompanyName = u.Company != null ? u.Company.Name : string.Empty,
-                CreatedAt = u.CreatedAt,
-                UpdatedAt = u.UpdatedAt
-            })
+            .Select(ToResponse)
             .FirstOrDefaultAsync().ConfigureAwait(false);
     }
 

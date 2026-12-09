@@ -36,21 +36,21 @@
 ## Progreso
 
 ```
-████████████████████████████████░░ 95.8 %
+██████████████████████████████████ 100 %
 ```
 
-> **95.8 %** — 46 de 48 de peso (25 de 27 puntos)
+> **100 %** — 48 de 48 de peso (27 de 27 puntos)
 
 | Bloque | Peso | Completado | Barra |
 |---|---|---|---|
-| **P1** | 48 | 46 de 48 (25/27 puntos) | ███████████████████░ 95.8 % |
-| **Total** | 48 | 46 de 48 (25/27 puntos) | ██████████████████████████████████████░░ **95.8 %** |
+| **P1** | 48 | 48 de 48 (27/27 puntos) | ████████████████████ 100 % |
+| **Total** | 48 | 48 de 48 (27/27 puntos) | ████████████████████████████████████████ **100 %** |
 
 > El avance se mide por **peso** (esfuerzo relativo), no por número de puntos. Fuente de verdad:
 > la tabla de §1 (columnas **Peso** y **Estado**). **Descartes:** el plan recoge
 > **sólo mejoras de código**, sin cambiar el comportamiento de la aplicación. Quedan fuera:
 > P1-23. Su peso no computa, así que el porcentaje mide el trabajo que queda por hacer.
-> **Por iteración:** Parte I **46 de 48 (95,8 %)** — 25 de 27 puntos.
+> **Por iteración:** Parte I **48 de 48 (100,0 %)** — 27 de 27 puntos.
 
 <!-- PROGRESS:END -->
 
@@ -88,8 +88,8 @@
 | P1-24 | baja | `BaseEntity.CreatedAt` deja de leer `DateTime.Now` | bajo | █ | 1 | ✅ hecho (analista) | — |
 | P1-25 | baja | La prosa que genera la barra habla en tercera persona | bajo | █ | 1 | ✅ hecho (analista) | — |
 | P1-26 | media | Los agentes reciben las ocho guías de diseño y su recorte al proyecto | bajo | ███ | 3 | ✅ hecho (analista) | — |
-| P1-27 | baja | La proyección a `UserResponse` está copiada en los dos métodos | bajo | █ | 1 | ⏳ pendiente | — |
-| P1-28 | baja | `PagedResult<T>` no lo usa nadie | bajo | █ | 1 | ⏳ pendiente | — |
+| P1-27 | baja | La proyección a `UserResponse` está copiada en los dos métodos | bajo | █ | 1 | ✅ hecho (programador) | — |
+| P1-28 | baja | `PagedResult<T>` no lo usa nadie | bajo | █ | 1 | ✅ hecho (analista) | — |
 
 ---
 
@@ -540,11 +540,11 @@ el día que `UserResponse` gane un campo hay que acordarse de dos sitios, y el q
 pasa la suite. Y no son dos proyecciones parecidas: son idénticas, incluido el
 `u.Country != null ? u.Country.Name : string.Empty` que arregló P1-19.
 
-**Nota de implementación.** Tiene que seguir siendo un `Expression<...>` y no volverse un método: EF
-traduce la expresión a SQL y un método la convertiría en una llamada que obliga a materializar la
-entidad entera antes de proyectar. Hace falta `using System.Linq.Expressions;`. Las 45 pruebas tienen
-que quedar en verde sin tocarlas: si una se pone roja, el cambio está mal, no la prueba. El diff
-literal está en la ficha.
+**Nota de implementación.** Aplicado por el programador. `ToResponse` es un
+`Expression<Func<User, UserResponse>>` y los dos métodos hacen `.Select(ToResponse)`. La primera
+pasada de format detectó `ENDOFLINE` en las líneas 11-24 y el ejecutor lo corrigió con el
+formateador acotado al fichero. La tríada quedó en build EXIT 0 con 0 diagnósticos, 45/45 pruebas sin
+tocar y format EXIT 0. El diff literal está en la ficha.
 
 ### P1-28 · `PagedResult<T>` no lo usa nadie
 
@@ -561,10 +561,10 @@ sobre todo, que quien lea `DTOs\` crea que la API pagina con él.
 
 **Cambio.** Un fichero menos. Nada más lo nombra.
 
-**Nota de implementación.** P1-6 sigue `✅ hecho` y su ficha sigue archivada: lo que desaparece es el
-objeto sobre el que se hizo, no el registro de que se hizo. Antes de borrar, `git grep -n "PagedResult"`
-tiene que devolver sólo las líneas del propio fichero; después, el build tiene que seguir en EXIT 0 sin
-tocar nada más.
+**Nota de implementación.** Aplicado por el analista. Antes de borrar, `git grep -n "PagedResult" -- '*.cs'`
+devolvió sólo las dos líneas del propio fichero; después se borró `UserManagementAPI\DTOs\PagedResult.cs`
+y no se tocó nada más. P1-6 sigue `✅ hecho` y su ficha sigue archivada: lo que desaparece es el objeto
+sobre el que se hizo, no el registro de que se hizo.
 
 ## I.2 Descartados
 
@@ -727,6 +727,6 @@ pruebas en verde y format **EXIT 0**. «Parece que compila» no es una verificac
 
 Con P1-19 y P1-21 cerrados la tríada se cumple entera: build EXIT 0 con 0 diagnósticos, 45/45
 pruebas en verde y format EXIT 0. P1-23 se descartó (`D-7`) y P1-24, P1-25 y P1-26 se aplicaron en el
-mismo barrido. La parte I sigue abierta por dos puntos que ese barrido encontró y no aplicó: P1-27, de
-vía tarea, y P1-28, de vía directa y pendiente. La tríada se pega tal cual sale tras cada uno. Una
-prueba en rojo que se declara verde es peor que una prueba en rojo.
+mismo barrido. El barrido dejó además P1-27, de vía tarea, y P1-28, de vía directa: los dos están
+cerrados y la parte I queda completa. La tríada se pega tal cual sale tras cada uno. Una prueba en
+rojo que se declara verde es peor que una prueba en rojo.
