@@ -82,8 +82,8 @@ genérico encima de un `DbContext` —que ya es un repositorio— es una capa de
 regla que más puntos descarta, y cada descarte se apunta con su `D-nnn` en §I.2.
 
 **DRY — una sola representación de cada regla.** Empieza en el **segundo llamante real**. El
-filtrado y la paginación viven en el servicio, el mapeo en `UserProfile`, y un mismo bloque
-copiado en dos métodos es duplicación aunque los dos estén en el mismo fichero.
+filtrado y la paginación viven en el servicio, la proyección es una sola expresión compartida, y
+un mismo bloque copiado en dos métodos es duplicación aunque los dos estén en el mismo fichero.
 
 **SOLID — la forma del diseño orientado a objetos.**
 
@@ -98,7 +98,7 @@ los datos. Creador: quien tiene los datos construye el objeto. Controlador: `Use
 no consulta. Bajo acoplamiento y alta cohesión. Polimorfismo antes que `if (tipo == …)`. Fabricación
 pura: `Services\` y `DTOs\` no son entidades del dominio, y está bien que no lo sean. Indirección:
 `IUserService` **ya es** la indirección; una segunda necesita motivo escrito. Variaciones
-protegidas: la interfaz aísla al controlador del almacenamiento; cambiar de AutoMapper no merece un
+protegidas: la interfaz aísla al controlador del almacenamiento; cambiar de ORM no merece un
 envoltorio.
 
 **LoD — ley de Demeter.** Un objeto habla con sus vecinos inmediatos y sabe poco del resto.

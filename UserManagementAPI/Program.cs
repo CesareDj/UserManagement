@@ -15,7 +15,7 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
     });
 builder.Services.AddDbContext<UserManagementDbContext>(options =>
-    options.UseSqlite("Data Source=./mydatabase.db"));
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Response compression
 builder.Services.AddResponseCompression(options =>

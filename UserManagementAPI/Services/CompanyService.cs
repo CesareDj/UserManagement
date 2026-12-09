@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using UserManagementAPI.Data;
 using UserManagementAPI.DTOs;
@@ -9,18 +10,20 @@ public class CompanyService(UserManagementDbContext context) : ICompanyService
 {
     private readonly UserManagementDbContext _context = context;
 
+    private static readonly Expression<Func<Company, CompanyResponse>> ToResponse = c => new CompanyResponse
+    {
+        Id = c.Id,
+        Name = c.Name,
+        CreatedAt = c.CreatedAt,
+        UpdatedAt = c.UpdatedAt
+    };
+
     public IAsyncEnumerable<CompanyResponse> GetCompaniesAsync()
     {
         return _context.Companies
             .AsNoTracking()
             .OrderBy(c => c.Id)
-            .Select(c => new CompanyResponse
-            {
-                Id = c.Id,
-                Name = c.Name,
-                CreatedAt = c.CreatedAt,
-                UpdatedAt = c.UpdatedAt
-            })
+            .Select(ToResponse)
             .AsAsyncEnumerable();
     }
 
@@ -29,13 +32,7 @@ public class CompanyService(UserManagementDbContext context) : ICompanyService
         return await _context.Companies
             .AsNoTracking()
             .Where(c => c.Id == id)
-            .Select(c => new CompanyResponse
-            {
-                Id = c.Id,
-                Name = c.Name,
-                CreatedAt = c.CreatedAt,
-                UpdatedAt = c.UpdatedAt
-            })
+            .Select(ToResponse)
             .FirstOrDefaultAsync().ConfigureAwait(false);
     }
 
@@ -89,7 +86,11 @@ public class CompanyService(UserManagementDbContext context) : ICompanyService
     public async Task<Company?> DeleteCompanyAsync(int id)
     {
         Company? company = await _context.Companies.FindAsync(id).ConfigureAwait(false);
-        ArgumentNullException.ThrowIfNull(company, $"No company with ID {id} exists.");
+
+        if (company == null)
+        {
+            return null;
+        }
 
         _ = _context.Companies.Remove(company);
         _ = await _context.SaveChangesAsync().ConfigureAwait(false);

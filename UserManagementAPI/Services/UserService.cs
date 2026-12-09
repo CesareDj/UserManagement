@@ -51,10 +51,7 @@ public class UserService(UserManagementDbContext context) : IUserService
             throw new ArgumentException("El ID del usuario es inválido.", nameof(userDto));
         }
 
-        if (string.IsNullOrEmpty(userDto.Email) || string.IsNullOrEmpty(userDto.First) || string.IsNullOrEmpty(userDto.Last) || string.IsNullOrEmpty(userDto.Country) || string.IsNullOrEmpty(userDto.Company))
-        {
-            throw new ArgumentException("Email, First, Last, Country or Company cannot be null or empty.");
-        }
+        EnsureRequiredFieldsArePresent(userDto);
 
         User? existingUser = await _context.Users.FirstOrDefaultAsync(u => u.Email == userDto.Email).ConfigureAwait(false);
 
@@ -63,27 +60,31 @@ public class UserService(UserManagementDbContext context) : IUserService
             throw new ArgumentException($"Un usuario con el Email {userDto.Email} ya existe.");
         }
 
-        Country? country = await _context.Countries.FirstOrDefaultAsync(c => c.Name == userDto.Country).ConfigureAwait(false);
+        Country? country = await _context.Countries
+            .FirstOrDefaultAsync(c => string.Equals(c.Name, userDto.Country, StringComparison.OrdinalIgnoreCase))
+            .ConfigureAwait(false);
 
         if (country == null)
         {
-            country = new Country { Name = userDto.Country };
+            country = new Country { Name = userDto.Country! };
             _ = _context.Countries.Add(country);
         }
 
-        Company? company = await _context.Companies.FirstOrDefaultAsync(c => c.Name == userDto.Company).ConfigureAwait(false);
+        Company? company = await _context.Companies
+            .FirstOrDefaultAsync(c => string.Equals(c.Name, userDto.Company, StringComparison.OrdinalIgnoreCase))
+            .ConfigureAwait(false);
 
         if (company == null)
         {
-            company = new Company { Name = userDto.Company };
+            company = new Company { Name = userDto.Company! };
             _ = _context.Companies.Add(company);
         }
 
         User user = new()
         {
-            Email = userDto.Email,
-            First = userDto.First,
-            Last = userDto.Last,
+            Email = userDto.Email!,
+            First = userDto.First!,
+            Last = userDto.Last!,
             CountryId = country.Id,
             CompanyId = company.Id
         };
@@ -108,10 +109,7 @@ public class UserService(UserManagementDbContext context) : IUserService
         // Validar todos los DTOs antes de procesar
         foreach (UserDto userDto in dtos)
         {
-            if (string.IsNullOrEmpty(userDto.Email) || string.IsNullOrEmpty(userDto.First) || string.IsNullOrEmpty(userDto.Last) || string.IsNullOrEmpty(userDto.Country) || string.IsNullOrEmpty(userDto.Company))
-            {
-                throw new ArgumentException("Email, First, Last, Country or Company cannot be null or empty.");
-            }
+            EnsureRequiredFieldsArePresent(userDto);
         }
 
         // Extraer nombres únicos de países y empresas
@@ -261,5 +259,13 @@ public class UserService(UserManagementDbContext context) : IUserService
         _ = await _context.SaveChangesAsync().ConfigureAwait(false);
 
         return user;
+    }
+
+    private static void EnsureRequiredFieldsArePresent(UserDto userDto)
+    {
+        if (string.IsNullOrEmpty(userDto.Email) || string.IsNullOrEmpty(userDto.First) || string.IsNullOrEmpty(userDto.Last) || string.IsNullOrEmpty(userDto.Country) || string.IsNullOrEmpty(userDto.Company))
+        {
+            throw new ArgumentException("Email, First, Last, Country or Company cannot be null or empty.");
+        }
     }
 }

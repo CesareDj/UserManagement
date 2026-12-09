@@ -150,13 +150,16 @@ public class CountryServiceTests
     }
 
     [Fact]
-    public async Task DeleteCountryAsync_ThrowsException_WhenCountryDoesNotExist()
+    public async Task DeleteCountryAsync_ReturnsNull_WhenCountryDoesNotExist()
     {
         // Arrange
         _ = _mockContext.Setup(db => db.Countries.FindAsync(1)).ReturnsAsync(value: null);
 
-        // Act & Assert
-        _ = await Assert.ThrowsAsync<ArgumentNullException>(() => _countryService.DeleteCountryAsync(1));
+        // Act
+        Country? result = await _countryService.DeleteCountryAsync(1);
+
+        // Assert
+        Assert.Null(result);
     }
 
     [Fact]

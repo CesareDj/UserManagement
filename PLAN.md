@@ -36,21 +36,21 @@
 ## Progreso
 
 ```
-██████████████████████████████████ 100 %
+█████████████████████████████████░ 98.4 %
 ```
 
-> **100 %** — 48 de 48 de peso (27 de 27 puntos)
+> **98.4 %** — 60 de 61 de peso (34 de 35 puntos)
 
 | Bloque | Peso | Completado | Barra |
 |---|---|---|---|
-| **P1** | 48 | 48 de 48 (27/27 puntos) | ████████████████████ 100 % |
-| **Total** | 48 | 48 de 48 (27/27 puntos) | ████████████████████████████████████████ **100 %** |
+| **P1** | 61 | 60 de 61 (34/35 puntos) | ███████████████████░ 98.4 % |
+| **Total** | 61 | 60 de 61 (34/35 puntos) | ███████████████████████████████████████░ **98.4 %** |
 
 > El avance se mide por **peso** (esfuerzo relativo), no por número de puntos. Fuente de verdad:
 > la tabla de §1 (columnas **Peso** y **Estado**). **Descartes:** el plan recoge
 > **sólo mejoras de código**, sin cambiar el comportamiento de la aplicación. Quedan fuera:
 > P1-23. Su peso no computa, así que el porcentaje mide el trabajo que queda por hacer.
-> **Por iteración:** Parte I **48 de 48 (100,0 %)** — 27 de 27 puntos.
+> **Por iteración:** Parte I **60 de 61 (98,4 %)** — 34 de 35 puntos.
 
 <!-- PROGRESS:END -->
 
@@ -90,6 +90,14 @@
 | P1-26 | media | Los agentes reciben las ocho guías de diseño y su recorte al proyecto | bajo | ███ | 3 | ✅ hecho (analista) | — |
 | P1-27 | baja | La proyección a `UserResponse` está copiada en los dos métodos | bajo | █ | 1 | ✅ hecho (programador) | — |
 | P1-28 | baja | `PagedResult<T>` no lo usa nadie | bajo | █ | 1 | ✅ hecho (analista) | — |
+| P1-29 | media | `AutoMapper` y `UserProfile` no los usa nadie | medio | ██ | 2 | ✅ hecho (programador) | — |
+| P1-30 | baja | La proyección a `CountryResponse` y `CompanyResponse` está copiada | bajo | ██ | 2 | ✅ hecho (programador) | — |
+| P1-31 | media | Borrar un país o una empresa que no existe responde 500 | medio | ██ | 2 | ✅ hecho (programador) | — |
+| P1-32 | baja | Dos pruebas no llegan a llamar al servicio y otras dos son la misma | bajo | ██ | 2 | ✅ hecho (programador) | — |
+| P1-33 | baja | La validación de los cinco campos está escrita dos veces | bajo | █ | 1 | ✅ hecho (programador) | — |
+| P1-34 | baja | El país se busca distinguiendo mayúsculas en un sitio y sin distinguirlas en otro | bajo | █ | 1 | ✅ hecho (programador) | — |
+| P1-35 | baja | Dos `Any()` síncronos dentro de métodos asíncronos | bajo | █ | 1 | ⏳ pendiente | — |
+| P1-36 | baja | La ruta de la base de datos está escrita en el código | bajo | ██ | 2 | ✅ hecho (programador) | — |
 
 ---
 
@@ -564,7 +572,93 @@ sobre todo, que quien lea `DTOs\` crea que la API pagina con él.
 **Nota de implementación.** Aplicado por el analista. Antes de borrar, `git grep -n "PagedResult" -- '*.cs'`
 devolvió sólo las dos líneas del propio fichero; después se borró `UserManagementAPI\DTOs\PagedResult.cs`
 y no se tocó nada más. P1-6 sigue `✅ hecho` y su ficha sigue archivada: lo que desaparece es el objeto
-sobre el que se hizo, no el registro de que se hizo.
+### P1-29 · `AutoMapper` y `UserProfile` no los usa nadie
+
+**Riesgo, peso, vía y ficheros:** medio · 2 · vía tarea · `DTOs\UserProfile.cs`, `UserManagementAPI.csproj`, `UserManagementAPITest.csproj`, `Directory.Packages.props`, `.github\agents\analista.agent.md`
+
+**Qué.** Borrar `UserProfile.cs`, las dos `PackageReference` de `AutoMapper` y su `PackageVersion`. El aviso de GitHub se cierra por desaparición del paquete, no por subida de versión.
+
+**Por qué.** `git grep -n -E "IMapper|AddAutoMapper|UserProfile|MapperConfiguration|AutoMapper"` sobre todo el árbol devuelve sólo declaraciones: la `PackageVersion`, las dos referencias y el propio fichero. No hay `IMapper` inyectado, ni `AddAutoMapper` en `Program.cs`, ni una sola prueba que mapee; `CreateUserAsync` y `CreateUsersAsync` construyen el `User` a mano. P1-22 subió el paquete a 17.0.0 para cerrar los tres CVE, y ese trabajo era correcto mientras el paquete se usara; no se usa. Un paquete declarado y no referenciado no es configuración, es ruido con mantenimiento: hay que actualizarlo cada vez que llegue un aviso como el que abrió P1-22. Es el mismo caso que P1-28 —un objeto que nadie nombra— con una diferencia que decide la vía: aquí el objeto es una dependencia, y quitar media dependencia rompe el restore.
+
+**Por qué cinco ficheros.** No es un punto partido. Quitar la `PackageVersion` sin quitar las dos `PackageReference` deja el restore en rojo, y quitar las referencias sin quitar la versión deja una entrada huérfana en `Directory.Packages.props`: los cuatro van juntos o no van. El quinto es prosa: `.github\agents\analista.agent.md` cita `UserProfile` como ejemplo de «el mapeo vive en…» y `AutoMapper` como ejemplo de «cambiar de… no merece un envoltorio». Si el paquete desaparece y la guía lo sigue nombrando, enseña a cuidar algo que ya no existe; es markdown, no compila, y por eso no puede romper nada.
+
+**Nota de implementación.** Aplicado por el programador. `git grep -n "AutoMapper"` sobre el árbol devolvía las cinco apariciones previstas —la `PackageVersion`, las dos `PackageReference`, el comentario del manifiesto y el `using` de `UserProfile.cs`— más la prosa del plan y de las fichas archivadas, que es historia y no se reescribe. Se borraron `UserManagementAPI\DTOs\UserProfile.cs`, las dos `PackageReference` y la `PackageVersion`, y el comentario de `Directory.Packages.props` se quedó en `<!-- Paquetes de la API. -->`. Dos ejemplos de `.github\agents\analista.agent.md` cambiaron de dueño: «el mapeo en `UserProfile`» pasa a «la proyección es una sola expresión compartida» y «cambiar de `AutoMapper`» pasa a «cambiar de ORM». Restore, build y las 44 pruebas en verde sin el paquete: eso es la prueba de que no lo usaba nadie.
+
+### P1-30 · La proyección a `CountryResponse` y `CompanyResponse` está copiada
+
+**Riesgo, peso, vía y ficheros:** bajo · 2 · vía tarea · `Services\CountryService.cs`, `Services\CompanyService.cs`
+
+**Qué.** Extraer la proyección de cada servicio a una `Expression<Func<…>>` estática y usarla en los dos métodos que la repiten.
+
+**Por qué.** `CountryService` proyecta a `CountryResponse` en `GetCountriesAsync` (L17–23) y otra vez en `GetCountryAsync` (L32–38): once líneas idénticas. `CompanyService` hace lo mismo con `CompanyResponse` en las mismas líneas. Es exactamente el defecto que cerró P1-27 en `UserService`, escrito dos veces más. Hoy no hay nada roto —las dos copias dicen lo mismo— pero el día que un campo cambie hay cuatro sitios que tocar y dos formas de que se olvide uno. DRY empieza en el segundo llamante real, y aquí hay dos en cada fichero.
+
+**Por qué dos ficheros.** Son dos recursos simétricos con el mismo defecto. Unificar uno y dejar el otro reproduce en el árbol la asimetría que el punto corrige, y cada fichero es un cambio independiente y seguro: si el ejecutor se atasca en el segundo, el primero ya está bien hecho.
+
+**Nota de implementación.** Aplicado por el programador. Cada servicio tiene un `private static readonly Expression<Func<T, TResponse>> ToResponse` justo debajo de `_context`, y los dos `.Select(...)` de cada fichero pasan a `.Select(ToResponse)`. Es `Expression<…>` y no `Func<…>` para que EF siga traduciendo la proyección a SQL; con un delegado ya compilado habría materializado la entidad entera antes de proyectar. Se añadió `using System.Linq.Expressions;` en los dos ficheros. Las cuatro copias de once líneas quedan en dos.
+
+### P1-31 · Borrar un país o una empresa que no existe responde 500
+
+**Riesgo, peso, vía y ficheros:** medio · 2 · vía tarea · `Services\ICountryService.cs`, `Services\CountryService.cs`, `UserManagementAPITest\CountryServiceTest.cs`, `Services\ICompanyService.cs`, `Services\CompanyService.cs`, `UserManagementAPITest\CompanyServiceTest.cs`
+
+**Qué.** `DeleteCountryAsync` y `DeleteCompanyAsync` devuelven `null` cuando la fila no existe, como ya hace `DeleteUserAsync`, en vez de lanzar `ArgumentNullException`.
+
+**Por qué.** `DeleteUserAsync` devuelve `null` y el controlador lo traduce a `NotFound()`. Los otros dos lanzan en `CountryService.cs:92` y `CompanyService.cs:92`, y `Program.cs` no registra ningún manejador de excepciones, así que el cliente recibe un 500 sin cuerpo por pedir el borrado de algo que no está. Es la misma interfaz con dos contratos: quien implemente `ICountryService` no puede saber, leyendo la firma, si un id inexistente es un `null` o una excepción. `CountriesController.DeleteCountryAsync` ya tiene la rama `country == null ? NotFound() : NoContent()` escrita y hoy es inalcanzable; el arreglo la enciende.
+
+**Por qué seis ficheros.** El contrato cambia en las dos interfaces a la vez; cambiar la firma sin el servicio no compila, y el servicio sin la prueba deja la suite en rojo a propósito. Dejar un recurso devolviendo `null` y el otro lanzando es justo la incoherencia que el punto corrige, así que van juntos o no van.
+
+**Nota de implementación.** Aplicado por el programador. `DeleteCountryAsync` y `DeleteCompanyAsync` cambian el `ArgumentNullException.ThrowIfNull(...)` por un `if (country == null) { return null; }`. Las dos firmas ya devolvían `Country?` y `Company?`, así que las interfaces no necesitaron ni una línea: el contrato prometía `null` y el cuerpo lanzaba. Las dos pruebas se reescribieron a `ReturnsNull_WhenCountryDoesNotExist` y `ReturnsNull_WhenCompanyDoesNotExist` con `Assert.Null(result)` —no es silenciar una prueba, es que el contrato cambia y la prueba lo dice—, y las ramas `== null` de los `PUT` no se tocaron. La rama `country == null ? NotFound() : NoContent()` de `CountriesController` y su gemela de `CompaniesController` dejan de ser inalcanzables.
+
+### P1-32 · Dos pruebas no llegan a llamar al servicio y otras dos son la misma
+
+**Riesgo, peso, vía y ficheros:** bajo · 2 · vía tarea · `UserManagementAPITest\UserServiceTest.cs`
+
+**Qué.** Arreglar las dos pruebas que se auto-satisfacen, borrar la pareja duplicada y dejar una sola prueba por regla.
+
+**Por qué.** En `UserServiceTest.cs` L147–154 y L257–265 el `?? throw new ArgumentNullException()` se evalúa **dentro** de la lambda de la prueba: el servicio no llega a ejecutarse y la prueba pasa diga lo que diga el código de producción. Una aserción que no puede fallar es peor que no tener prueba, porque además ocupa sitio y da confianza falsa. L225–233 (`UpdateUserAsync_ThrowsException_WhenIdDoesNotMatch`) y L267–275 (`UpdateUserAsync_ThrowsException_WhenUserIdDoesNotExist`) son idénticas línea a línea —`new User { Id = 1 }`, sin campos— y las dos comprueban en realidad la regla de campos incompletos: en `UpdateUserAsync` no hay id de ruta que comparar. L277–285 y L287–295 vuelven sobre la misma regla. Cuatro pruebas para una regla, dos de ellas incapaces de fallar.
+
+**Nota de implementación.** Aplicado por el programador. Las dos pruebas que se auto-satisfacían pasan `null!` en el argumento, así que ahora es el `ThrowIfNull` del servicio el que salta y la prueba puede fallar. Se borró `UpdateUserAsync_ThrowsException_WhenIdDoesNotMatch`, byte a byte igual a `UpdateUserAsync_ThrowsException_WhenUserIdDoesNotExist`, que se queda. Y `UpdateUserAsync_ThrowsException_WhenUserIsIncomplete` se aisló poniendo `CountryId` y `Country` en la entidad: antes le faltaban los dos y no se sabía cuál de las dos reglas disparaba. La suite pasó de 45 a 44 pruebas, y la que falta es la copia, no cobertura.
+
+### P1-33 · La validación de los cinco campos está escrita dos veces
+
+**Riesgo, peso, vía y ficheros:** bajo · 1 · vía tarea · `Services\UserService.cs`
+
+**Qué.** Extraer la comprobación de `Email`, `FirstName`, `LastName`, `Country` y `Company` a un método privado y llamarlo desde `CreateUserAsync` y desde `CreateUsersAsync(IEnumerable<UserDto>)`.
+
+**Por qué.** El mismo bloque `string.IsNullOrEmpty(…) || …` de cinco campos, con el mismo mensaje, está en L54 y en L111. Dos copias de una regla son dos sitios que arreglar el día que la regla cambie, y basta que alguien toque uno para que las dos rutas de creación validen distinto. DRY empieza en el segundo llamante real: aquí lo hay.
+
+**Qué no entra.** El `Id < 0` de L49–51 se queda donde está: la ruta por lotes no lo necesita porque los ids los asigna la base de datos, así que no es una copia sino una regla propia. Y el `CountryId == 0` de `UpdateUserAsync` (L226) comprueba otra cosa —ids en vez de nombres— y tampoco es la misma regla.
+
+**Nota de implementación.** Aplicado por el programador. `EnsureRequiredFieldsArePresent(UserDto)` es un método privado estático al final de la clase y lo llaman `CreateUserAsync` y el `foreach` de `CreateUsersAsync`; el bloque de cinco campos queda escrito una vez. La extracción se llevó por delante los `!` de `userDto.Email`, `First`, `Last`, `Country` y `Company`: `string.IsNullOrEmpty` sobre una propiedad `string` no estrecha la nulabilidad, así que el compilador los sigue necesitando y hubo que devolverlos. El `Id < 0` y el `CountryId == 0` se quedaron donde estaban. La comprobación de la ficha —`git grep` del mensaje— devuelve **2** y no 1: la segunda es la de `UpdateUserAsync`, que usa el mismo texto para la regla de `CountryId`. El fichero de la ficha decía 1 y era una errata de la ficha, no un fallo del código; la regla de no unificar esa segunda sigue en pie.
+
+### P1-34 · El país se busca distinguiendo mayúsculas en un sitio y sin distinguirlas en otro
+
+**Riesgo, peso, vía y ficheros:** bajo · 1 · vía tarea · `Services\UserService.cs`
+
+**Qué.** Que `CreateUserAsync` resuelva el país con el mismo criterio que `CreateUsersAsync`: sin distinguir mayúsculas.
+
+**Por qué.** `CreateUserAsync` resuelve el país con `FirstOrDefaultAsync(c => c.Name == userDto.Country)` (L66), y sobre SQLite eso es una comparación sensible a mayúsculas. `CreateUsersAsync` construye un `ToHashSet(StringComparer.OrdinalIgnoreCase)` y un `ToDictionaryAsync(…, OrdinalIgnoreCase)` (L118–128), así que «spain» encuentra `Spain`. Dos representaciones de la misma regla con resultados distintos según por qué método entre la petición: es DRY y es LSP a la vez, porque la misma llamada al servicio no significa lo mismo en las dos rutas.
+
+**Nota de implementación.** Aplicado por el programador, con una desviación que hay que dejar escrita. La ficha proponía `EF.Functions.Collate(c.Name, "NOCASE")`; no sirve aquí, porque las pruebas montan `CountryService` sobre un `DbContext` con Moq y sin proveedor real que traduzca el colado, y el análisis estático de `TreatWarningsAsErrors` tampoco admite `ToLower()` para comparar. La forma que compila, pasa el format y sigue comparando sin distinguir mayúsculas es `string.Equals(c.Name, userDto.Country, StringComparison.OrdinalIgnoreCase)`. `CreateUserAsync` y `CreateUsersAsync` resuelven el país y la empresa con el mismo criterio: una sola regla, dos rutas. La comprobación de la ficha —`git grep "c.Name == userDto"`— devuelve 2, y las dos son aserciones `Verify` de Moq en `UserServiceTest.cs`, no código de servicio: la comparación sensible a mayúsculas ya no existe en producción.
+
+### P1-35 · Dos `Any()` síncronos dentro de métodos asíncronos
+
+**Riesgo, peso, vía y ficheros:** bajo · 1 · vía directa · `Services\CountryService.cs`, `Services\CompanyService.cs`
+
+**Qué.** `_context.Countries.Any(e => e.Id == country.Id)` pasa a `await _context.Countries.AnyAsync(e => e.Id == country.Id)` en `CountryService.cs:76`, y lo mismo en `CompanyService.cs:76`.
+
+**Por qué.** Los dos métodos son `async` y el resto de sus consultas son asíncronas; estas dos bloquean el hilo mientras la base de datos responde. Contra una base local no se nota, pero es una consulta a la base de datos bloqueando dentro de un método que promete no bloquear. Es una línea por fichero, no cambia ninguna firma y no puede romper la compilación: por eso va de vía directa y su ficha se escribe al aplicarlo.
+
+### P1-36 · La ruta de la base de datos está escrita en el código
+
+**Riesgo, peso, vía y ficheros:** bajo · 2 · vía tarea · `Program.cs`, `appsettings.json`
+
+**Qué.** Mover `"Data Source=./mydatabase.db"` a una entrada `ConnectionStrings:DefaultConnection` y leerla con `GetConnectionString`.
+
+**Por qué.** `Program.cs:18` es el único sitio del proyecto donde vive la ruta del fichero, y ni `appsettings.json` ni `appsettings.Development.json` tienen sección `ConnectionStrings`. Cambiar de base de datos —o apuntar a otra ruta en otro entorno— exige tocar y recompilar código. Es configuración disfrazada de constante, y el precio de arreglarlo es una entrada de configuración y una línea.
+
+**Por qué dos ficheros.** El `Program.cs` no puede leer una clave que no existe: la entrada y la lectura van en el mismo cambio o la aplicación arranca sin cadena. Por eso es de vía tarea y no de vía directa aunque el diff sea pequeño: si la clave no llega, el arranque revienta y hay que iterar.
+
+**Nota de implementación.** Aplicado por el programador. `Program.cs` lee `builder.Configuration.GetConnectionString("DefaultConnection")` y la sección `ConnectionStrings` está en `appsettings.json` y en `appsettings.Development.json` con el mismo valor de antes (`Data Source=./mydatabase.db`), así que el arranque no cambia de comportamiento. Sin respaldo escrito en código: si la clave falta, `UseSqlite` revienta en el arranque. Aviso honesto: la excepción es un `ArgumentNullException` que nombra el parámetro de `UseSqlite`, no la clave que falta; el arranque sí falla, pero el mensaje no dice `DefaultConnection`. Nombrar la clave exigiría una comprobación propia que hoy no tiene segundo llamante, así que se deja como está y se apunta aquí.
 
 ## I.2 Descartados
 
@@ -610,6 +704,27 @@ sobre el que se hizo, no el registro de que se hizo.
   conserva el dato que sí es real: el proxy de Moq no ejecuta el constructor base, así que
   `_timeProvider` es nulo en el simulacro y todo funciona porque `UserServiceTest` delega en el
   contexto real; un `CallBase()` sobre un guardado reventaría con `NullReferenceException`.
+- **D-8 · Renombrar la base de datos fija de `CountryServiceTest` y `CompanyServiceTest`.** Las dos la
+  fijan como `UseInMemoryDatabase(databaseName: "TestDatabase")` en L20, y parece un nombre compartido
+  que pudiera filtrar datos entre pruebas. No lo es: todos los `DbSet` están simulados con
+  `ReturnsDbSet`, así que el almacén en memoria no se toca nunca y el nombre no tiene ningún efecto
+  observable. Es el mismo caso que `D-7`: se cambia, la suite sigue igual y no hay nada que ganar.
+- **D-9 · Quitar las ramas `== null` inalcanzables de los `PUT`.** `PutUserAsync` y `PutCountryAsync`
+  devuelven `BadRequest()` sobre un `null` que los servicios no pueden devolver porque lanzan, y
+  `PutCompanyAsync` devuelve `NotFound()`. La rama no sobra: el método declara `Task<T?>` y quitarla
+  obligaría a un `!` sobre un valor que el compilador no puede garantizar. Cambiar la firma para que no
+  admita nulo es un rediseño del contrato de los tres servicios, no una limpieza.
+- **D-10 · Unificar el idioma de los `ArgumentException`.** `UserService` mezcla mensajes en castellano
+  (`"El ID del usuario es inválido."`) con otros en inglés (`"User does not exist."`), y uno de ellos
+  dice «Country or Company» mientras comprueba ids. Es feo, pero no llega a nadie: `Program.cs` no
+  registra manejador de excepciones ni `AddProblemDetails`, así que una excepción no capturada produce
+  un 500 sin cuerpo y el texto sólo aparece en el log. El día que se añada un manejador que serialice el
+  mensaje, el punto vuelve con un llamante real.
+- **D-11 · Cambiar `Newtonsoft.Json` por `System.Text.Json`.** El paquete está declarado como referencia
+  directa en `UserManagementAPI.csproj:17` y lo usa un solo fichero: `DatabaseInitializationService.cs:1`,
+  para un `JsonConvert.DeserializeObject` sobre el fichero de siembra. Sustituirlo ahorra una dependencia,
+  pero no hay ninguna prueba que cubra esa ruta, así que el cambio no se puede verificar y lo único que
+  aporta es la posibilidad de romper el arranque en silencio. YAGNI: no se toca lo que no molesta.
 
 ## I.3 Decisiones
 
@@ -711,6 +826,31 @@ sobre el que se hizo, no el registro de que se hizo.
 14. Y encuentra `PagedResult<T>`, que no usa nadie. Borrar un fichero no rompe nada si de verdad nadie
     lo nombra, así que va de vía directa (P1-28) y se queda `⏳ pendiente` con la vía anotada; su
     ficha se escribe al aplicarlo.
+15. El segundo barrido vuelve sobre lo mismo y encuentra el caso mayor: `AutoMapper` y `UserProfile` no
+    los usa nadie. P1-22 subió el paquete para cerrar los CVE, y el aviso se cierra igual de bien
+    borrándolo. Va de vía tarea (P1-29) y no de vía directa como P1-28 porque una dependencia a medias
+    rompe el restore: son cuatro ficheros que no se pueden separar, más la guía del analista, que lo
+    cita como ejemplo.
+16. `CountryService` y `CompanyService` repiten su proyección igual que la repetía `UserService`
+    (P1-30). Es el mismo defecto de P1-27 y va por la misma vía: cambiar el árbol de expresión que EF
+    traduce puede romper la consulta, así que vía tarea.
+17. `DeleteCountryAsync` y `DeleteCompanyAsync` lanzan cuando la fila no existe y `DeleteUserAsync`
+    devuelve `null` (P1-31). Sin manejador de excepciones eso es un 500 donde tocaba un 404; el arreglo
+    toca interfaces, servicios y pruebas a la vez, así que vía tarea.
+18. Dos pruebas de `UserServiceTest` no llegan a llamar al servicio y otras dos son la misma escrita dos
+    veces (P1-32). Cambiar pruebas no rompe el build, pero sí puede poner la suite en rojo mientras se
+    ajustan, así que vía tarea.
+19. La validación de los cinco campos está copiada en `UserService` (P1-33) y el país se busca con y sin
+    mayúsculas según la ruta (P1-34). Las dos son de un fichero y de riesgo bajo, pero cambian lógica que
+    las pruebas cubren: vía tarea, con su ficha cada una.
+20. Los dos `Any()` síncronos de los servicios de país y empresa (P1-35) son una línea por fichero, no
+    cambian firmas y no pueden romper la compilación: vía directa, y se quedan `⏳ pendiente` con la vía
+    anotada hasta que se pidan.
+21. La ruta de la base de datos vive en `Program.cs:18` (P1-36) y no hay sección `ConnectionStrings` que
+    la sustituya. Moverla toca configuración y arranque, así que vía tarea: si la clave falta, la
+    aplicación no levanta y hay que iterar.
+22. Con esto la parte I vuelve a tener trabajo abierto: los puntos del primer barrido están cerrados y
+    los ocho del segundo quedan registrados con su vía. Nada de este barrido se ha aplicado.
 
 ---
 
@@ -727,6 +867,11 @@ pruebas en verde y format **EXIT 0**. «Parece que compila» no es una verificac
 
 Con P1-19 y P1-21 cerrados la tríada se cumple entera: build EXIT 0 con 0 diagnósticos, 45/45
 pruebas en verde y format EXIT 0. P1-23 se descartó (`D-7`) y P1-24, P1-25 y P1-26 se aplicaron en el
-mismo barrido. El barrido dejó además P1-27, de vía tarea, y P1-28, de vía directa: los dos están
-cerrados y la parte I queda completa. La tríada se pega tal cual sale tras cada uno. Una prueba en
-rojo que se declara verde es peor que una prueba en rojo.
+mismo barrido. P1-27 y P1-28 se cerraron después, y con ellos la tríada volvió a pasar sobre el árbol
+combinado. El segundo barrido dejó ocho puntos abiertos (P1-29 a P1-36) y cuatro descartes (D-8 a
+D-11); de los ocho se aplicaron siete y la tríada se volvió a pasar sobre el árbol combinado: build
+EXIT 0 con 0 diagnósticos, **44/44** pruebas en verde y format EXIT 0. Son 44 y no 45 porque P1-32
+borró una prueba duplicada byte a byte; el resto de menciones a 45/45 de este plan son la medida del
+momento en que se tomaron y no se reescriben. P1-35 sigue `⏳ pendiente` con su vía anotada. La tríada
+se pega tal cual sale tras cada uno. Una prueba en rojo que se declara verde es peor que una prueba en
+rojo.

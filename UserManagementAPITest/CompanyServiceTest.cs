@@ -150,13 +150,16 @@ public class CompanyServiceTests
     }
 
     [Fact]
-    public async Task DeleteCompanyAsync_ThrowsException_WhenCompanyDoesNotExist()
+    public async Task DeleteCompanyAsync_ReturnsNull_WhenCompanyDoesNotExist()
     {
         // Arrange
         _ = _mockContext.Setup(db => db.Companies.FindAsync(1)).ReturnsAsync(value: null);
 
-        // Act & Assert
-        _ = await Assert.ThrowsAsync<ArgumentNullException>(() => _companyService.DeleteCompanyAsync(1));
+        // Act
+        Company? result = await _companyService.DeleteCompanyAsync(1);
+
+        // Assert
+        Assert.Null(result);
     }
 
     [Fact]

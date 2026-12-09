@@ -150,7 +150,7 @@ public class UserServiceTests : IDisposable
         UserDto? userDto = null;
 
         // Act & Assert
-        _ = await Assert.ThrowsAsync<ArgumentNullException>(() => _userService.CreateUserAsync(userDto ?? throw new ArgumentNullException()));
+        _ = await Assert.ThrowsAsync<ArgumentNullException>(() => _userService.CreateUserAsync(userDto!));
     }
 
     [Fact]
@@ -223,16 +223,6 @@ public class UserServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task UpdateUserAsync_ThrowsException_WhenIdDoesNotMatch()
-    {
-        // Arrange
-        var user = new User { Id = 1 };
-
-        // Act & Assert
-        _ = await Assert.ThrowsAsync<ArgumentException>(() => _userService.UpdateUserAsync(user));
-    }
-
-    [Fact]
     public async Task UpdateUserAsync_UpdatesUser_WhenIdMatches()
     {
         // Arrange
@@ -261,7 +251,7 @@ public class UserServiceTests : IDisposable
         User? user = null;
 
         // Act & Assert
-        _ = await Assert.ThrowsAsync<ArgumentNullException>(() => _userService.UpdateUserAsync(user ?? throw new ArgumentNullException()));
+        _ = await Assert.ThrowsAsync<ArgumentNullException>(() => _userService.UpdateUserAsync(user!));
     }
 
     [Fact]
@@ -288,7 +278,15 @@ public class UserServiceTests : IDisposable
     public async Task UpdateUserAsync_ThrowsException_WhenUserIsIncomplete()
     {
         // Arrange
-        var user = new User { Id = 1, Email = "test@test.com", First = "First", Last = "Last" }; // CompanyId and CountryId are missing
+        var user = new User
+        {
+            Id = 1,
+            Email = "test@test.com",
+            First = "First",
+            Last = "Last",
+            CountryId = 1,
+            Country = new Country { Id = 1, Name = "Country" },
+        };
 
         // Act & Assert
         _ = await Assert.ThrowsAsync<ArgumentException>(() => _userService.UpdateUserAsync(user));
