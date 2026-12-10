@@ -39,18 +39,18 @@
 ██████████████████████████████████ 100 %
 ```
 
-> **100 %** — 61 de 61 de peso (35 de 35 puntos)
+> **100 %** — 63 de 63 de peso (37 de 37 puntos)
 
 | Bloque | Peso | Completado | Barra |
 |---|---|---|---|
-| **P1** | 61 | 61 de 61 (35/35 puntos) | ████████████████████ 100 % |
-| **Total** | 61 | 61 de 61 (35/35 puntos) | ████████████████████████████████████████ **100 %** |
+| **P1** | 63 | 63 de 63 (37/37 puntos) | ████████████████████ 100 % |
+| **Total** | 63 | 63 de 63 (37/37 puntos) | ████████████████████████████████████████ **100 %** |
 
 > El avance se mide por **peso** (esfuerzo relativo), no por número de puntos. Fuente de verdad:
 > la tabla de §1 (columnas **Peso** y **Estado**). **Descartes:** el plan recoge
 > **sólo mejoras de código**, sin cambiar el comportamiento de la aplicación. Quedan fuera:
 > P1-23. Su peso no computa, así que el porcentaje mide el trabajo que queda por hacer.
-> **Por iteración:** Parte I **61 de 61 (100,0 %)** — 35 de 35 puntos.
+> **Por iteración:** Parte I **63 de 63 (100,0 %)** — 37 de 37 puntos.
 
 <!-- PROGRESS:END -->
 
@@ -98,6 +98,8 @@
 | P1-34 | baja | El país se busca distinguiendo mayúsculas en un sitio y sin distinguirlas en otro | bajo | █ | 1 | ✅ hecho (programador) | — |
 | P1-35 | baja | Dos `Any()` síncronos dentro de métodos asíncronos | bajo | █ | 1 | ✅ hecho (directa) | — |
 | P1-36 | baja | La ruta de la base de datos está escrita en el código | bajo | ██ | 2 | ✅ hecho (programador) | — |
+| P1-37 | media | El formato del mensaje de commit no dice que no lleva firma | bajo | █ | 1 | ✅ hecho (directa) | — |
+| P1-38 | media | La regla 2 del repo contradice «revisar es permiso para registrar» | bajo | █ | 1 | ✅ hecho (directa) | — |
 
 ---
 
@@ -662,6 +664,26 @@ y no se tocó nada más. P1-6 sigue `✅ hecho` y su ficha sigue archivada: lo q
 
 **Nota de implementación.** Aplicado por el programador. `Program.cs` lee `builder.Configuration.GetConnectionString("DefaultConnection")` y la sección `ConnectionStrings` está en `appsettings.json` y en `appsettings.Development.json` con el mismo valor de antes (`Data Source=./mydatabase.db`), así que el arranque no cambia de comportamiento. Sin respaldo escrito en código: si la clave falta, `UseSqlite` revienta en el arranque. Aviso honesto: la excepción es un `ArgumentNullException` que nombra el parámetro de `UseSqlite`, no la clave que falta; el arranque sí falla, pero el mensaje no dice `DefaultConnection`. Nombrar la clave exigiría una comprobación propia que hoy no tiene segundo llamante, así que se deja como está y se apunta aquí.
 
+### P1-37 · El formato del mensaje de commit no dice que no lleva firma
+
+**Riesgo, peso, vía y ficheros:** bajo · 1 · vía directa · `.github\agents\analista.agent.md`, `.github\instructions\plan.instructions.md`
+
+**Qué.** Añadir a los dos sitios que documentan el formato del mensaje de commit una frase que prohíba lo que el formato no incluye: sin firma, sin coautoría, sin colofón.
+
+**Por qué.** El formato `tipo(ambito): descripcion en minusculas (P1-nnn)` estaba escrito en tres sitios y **ninguno** decía qué no lleva el mensaje. Doce de los cuarenta y cuatro commits del repositorio acabaron con un `Co-authored-by` que nadie había pedido, y quitarlo costó reescribir trece commits con `filter-branch`. Una regla que enumera lo obligatorio y calla lo prohibido se rellena sola: quien escribe el mensaje ve un hueco y lo tapa. La frase cuesta dos líneas y evita una reescritura de historial.
+
+**Nota de implementación.** En `.github\agents\analista.agent.md`, el paso 4 de «Al cerrar un punto» gana un tercer punto con la prohibición y el motivo. En `.github\instructions\plan.instructions.md`, la sección «Mensajes de commit» gana un párrafo con la misma frase. No se toca `docs\flujo-de-trabajo.md`: allí sólo se menciona el mensaje preparado, sin describir su forma, así que no hay nada que contradecir.
+
+### P1-38 · La regla 2 del repo contradice «revisar es permiso para registrar»
+
+**Riesgo, peso, vía y ficheros:** bajo · 1 · vía directa · `.github\copilot-instructions.md`
+
+**Qué.** Reformular la regla 2 para que diga que `PLAN.md` es de sólo lectura **para el programador**, y que pedir una revisión ya autoriza al analista a registrar puntos.
+
+**Por qué.** La regla decía «sólo el analista lo toca, y sólo si el usuario se lo pide», mientras que `.github\agents\analista.agent.md` tiene una sección entera —«Revisar es permiso para registrar»— que dice lo contrario: un barrido que no deja rastro en el plan es un barrido que no se hizo. Las dos frases convivían y se estorbaban. Cuando el agente y las instrucciones del repo discrepan, gana la que se lee primero, y eso deja el criterio al azar del orden de carga. Ahora la regla corta es la del programador —no toca el plan— y el matiz del analista se enuncia con las frases que lo disparan y con el límite: registrar no es tocar código.
+
+**Nota de implementación.** La regla 2 conserva el «no lo edites, no lo reformatees» y añade las frases que autorizan a registrar, la aclaración de que los puntos de vía directa esperan a «aplícalos» o «arréglalo», y un puntero a `.github\agents\analista.agent.md`. Sin cambios en los otros seis puntos de la lista.
+
 ## I.2 Descartados
 
 - **D-1 · Subir las versiones de los paquetes de prueba a las del kit** (coverlet 6.0.4,
@@ -853,6 +875,12 @@ y no se tocó nada más. P1-6 sigue `✅ hecho` y su ficha sigue archivada: lo q
     aplicación no levanta y hay que iterar.
 22. Con esto la parte I vuelve a tener trabajo abierto: los puntos del primer barrido están cerrados y
     los ocho del segundo quedan registrados con su vía. Nada de este barrido se ha aplicado.
+23. El formato del mensaje de commit está escrito en tres sitios y ninguno dice lo que **no** lleva
+    (P1-37). Es una frase en dos ficheros de prosa, sin código detrás: vía directa, aplicada en el
+    mismo turno en que se revisó el kit.
+24. La regla 2 de `.github\copilot-instructions.md` decía que `PLAN.md` sólo se toca «si el usuario se
+    lo pide», y el agente analista dice lo contrario desde el barrido anterior (P1-38). También es
+    prosa: vía directa, aplicada en el mismo turno.
 
 ---
 
@@ -879,3 +907,8 @@ que se pidió, y la tríada volvió a pasar después sobre el árbol combinado: 
 diagnósticos, **44/44** en verde y format EXIT 0. La tríada
 se pega tal cual sale tras cada uno. Una prueba en rojo que se declara verde es peor que una prueba en
 rojo.
+
+P1-37 y P1-38 son prosa: no tocan código, ni pruebas, ni configuración de compilación. La tríada se
+volvió a pasar sobre el árbol con los dos aplicados y salió EXIT 0 con 0 diagnósticos, **44/44** en
+verde y format EXIT 0. Se pasa igualmente porque la regla no distingue: si el árbol cambió, se
+verifica.

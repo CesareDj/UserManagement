@@ -287,4 +287,8 @@ razonamiento: ya está en el plan, en la sección de la iteración. Si un cesto 
    - `git status --short` y `git diff --stat`
    - el mensaje exacto, sin acentos y con el identificador al final:
      `tipo(ambito): descripcion en minusculas (P1-nnn)`
+   - **sin firma, sin coautoría, sin colofón.** Nada de `Co-authored-by`, ni de
+     `Generated with`, ni de ninguna línea que atribuya el cambio a una herramienta. El
+     repositorio tiene una sola voz y el trabajo es del usuario; añadir autoría es ruido que
+     además hay que reescribir después.
 5. **Para y espera la palabra «comitea».** No commitees hasta que llegue.

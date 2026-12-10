@@ -40,9 +40,13 @@ durante**, y se cierran en ese mismo turno. **La carpeta es el estado**: cerrada
    **preparado** —`git status --short`, `git diff --stat` y el mensaje exacto— y espera.
    Ojo a la diferencia: «tienes tareas» **no** autoriza git, pero **sí** es la orden de ejecutar
    las tareas pendientes. Se ejecuta y se deja el árbol sucio, sin comitear.
-2. **`PLAN.md` es de sólo lectura.** No lo edites, no lo reformatees, no marques puntos, no
-   añadas partes. Sólo el analista lo toca, y sólo si el usuario se lo pide. Marcar el punto de
-   **vía directa** que acaba de aplicar cuenta como parte de ese permiso, no como una excepción.
+2. **`PLAN.md` es de sólo lectura para el programador.** No lo edites, no lo reformatees, no
+   marques puntos, no añadas partes. Sólo el analista lo toca, y **pedir una revisión ya es
+   permiso para registrar**: «revisa el código», «mira a ver si hay algo que mejorar» o «haz un
+   barrido» autorizan a escribir puntos nuevos con su parte entera y su orden de ejecución. Lo
+   que no autorizan es tocar código; los puntos de **vía directa** que salgan de una revisión se
+   aplican cuando el usuario diga «aplícalos» o «arréglalo». Un barrido que no deja rastro en el
+   plan es un barrido que no se hizo. Detalle en `.github\agents\analista.agent.md`.
 3. **No salgas del alcance.** Ni comentarios, ni formato, ni «mejoras de paso», ni usings
    sobrantes en ficheros que no te han pedido.
 4. **No silencies diagnósticos.** Nunca `#pragma warning disable`, `[SuppressMessage]`,

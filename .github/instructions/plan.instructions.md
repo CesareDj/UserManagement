@@ -74,3 +74,7 @@ una iteración hay que añadir su entrada a `$Partes` en ese script (`{ Clave = 
 
 Sin acentos ni caracteres no ASCII, con el identificador entre paréntesis al final:
 `tipo(ambito): descripcion en minusculas (P1-nnn)`.
+
+**Sin firma, sin coautoría, sin colofón.** Nada de `Co-authored-by`, ni de
+`Generated with`, ni de ninguna línea que atribuya el cambio a una herramienta. El repositorio
+tiene una sola voz y el trabajo es del usuario.
