@@ -39,18 +39,18 @@
 ██████████████████████████████████ 100 %
 ```
 
-> **100 %** — 63 de 63 de peso (37 de 37 puntos)
+> **100 %** — 64 de 64 de peso (38 de 38 puntos)
 
 | Bloque | Peso | Completado | Barra |
 |---|---|---|---|
-| **P1** | 63 | 63 de 63 (37/37 puntos) | ████████████████████ 100 % |
-| **Total** | 63 | 63 de 63 (37/37 puntos) | ████████████████████████████████████████ **100 %** |
+| **P1** | 64 | 64 de 64 (38/38 puntos) | ████████████████████ 100 % |
+| **Total** | 64 | 64 de 64 (38/38 puntos) | ████████████████████████████████████████ **100 %** |
 
 > El avance se mide por **peso** (esfuerzo relativo), no por número de puntos. Fuente de verdad:
 > la tabla de §1 (columnas **Peso** y **Estado**). **Descartes:** el plan recoge
 > **sólo mejoras de código**, sin cambiar el comportamiento de la aplicación. Quedan fuera:
 > P1-23. Su peso no computa, así que el porcentaje mide el trabajo que queda por hacer.
-> **Por iteración:** Parte I **63 de 63 (100,0 %)** — 37 de 37 puntos.
+> **Por iteración:** Parte I **64 de 64 (100,0 %)** — 38 de 38 puntos.
 
 <!-- PROGRESS:END -->
 
@@ -100,6 +100,7 @@
 | P1-36 | baja | La ruta de la base de datos está escrita en el código | bajo | ██ | 2 | ✅ hecho (programador) | — |
 | P1-37 | media | El formato del mensaje de commit no dice que no lleva firma | bajo | █ | 1 | ✅ hecho (directa) | — |
 | P1-38 | media | La regla 2 del repo contradice «revisar es permiso para registrar» | bajo | █ | 1 | ✅ hecho (directa) | — |
+| P1-39 | media | Los principios del kit se explican con nombres de esta aplicación | bajo | █ | 1 | ✅ hecho (directa) | — |
 
 ---
 
@@ -684,6 +685,16 @@ y no se tocó nada más. P1-6 sigue `✅ hecho` y su ficha sigue archivada: lo q
 
 **Nota de implementación.** La regla 2 conserva el «no lo edites, no lo reformatees» y añade las frases que autorizan a registrar, la aclaración de que los puntos de vía directa esperan a «aplícalos» o «arréglalo», y un puntero a `.github\agents\analista.agent.md`. Sin cambios en los otros seis puntos de la lista.
 
+### P1-39 · Los principios del kit se explican con nombres de esta aplicación
+
+**Riesgo, peso, vía y ficheros:** bajo · 1 · vía directa · `.github\agents\analista.agent.md`, `.github\agents\programador.agent.md`
+
+**Qué.** Reescribir la sección «Los principios» y los dos puntos de `programador.agent.md` que la resumen para que cada guía se enuncie como una regla sobre la **forma del código**, con una ilustración genérica, sin nombrar tipos, servicios ni interfaces de este repositorio. El recorte a lo que aquí puede dispararse se hace al revisar, no al enunciar.
+
+**Por qué.** La sección se trajo de un artículo y sus ilustraciones se copiaron de este árbol: `UserService` sobre `_context.Users`, `IUserService`/`ICountryService`/`ICompanyService`, `UsersController`, `Program.cs`. Leída aquí, funciona; leída en otra aplicación, la mitad de los ejemplos nombran cosas que no existen, y una regla que sólo se entiende con nombres locales no enseña nada: se salta. El coste es doble, porque el ISP se explicaba con tres interfaces concretas y lo que hay que retener es el criterio —una interfaz por cliente—, no los tres nombres. Se arregla donde se enuncia, no donde se aplica.
+
+**Nota de implementación.** En `analista.agent.md` se reescriben KISS, DRY, SRP, OCP, LSP, ISP, DIP, GRASP, LoD y SLAP, el párrafo de entrada de la sección y el cierre; en `programador.agent.md`, la viñeta de KISS y YAGNI y la de LoD. Se conservan dos cosas porque son restricciones reales de este árbol y no ilustraciones: que no se usa `Include` —enunciado como restricción, no como ejemplo— y el puntero de `programador.agent.md` a la sección «Los principios», cuyo título no cambia. `.github\copilot-instructions.md` no se toca: sus referencias al proyecto son las reglas del propio repositorio, que es justo lo que ese fichero tiene que decir. Las fichas de `docs\tareas\finalizadas\` conservan los mismos nombres y tampoco se tocan: son registro de puntos pasados, no guía viva.
+
 ## I.2 Descartados
 
 - **D-1 · Subir las versiones de los paquetes de prueba a las del kit** (coverlet 6.0.4,
@@ -881,6 +892,9 @@ y no se tocó nada más. P1-6 sigue `✅ hecho` y su ficha sigue archivada: lo q
 24. La regla 2 de `.github\copilot-instructions.md` decía que `PLAN.md` sólo se toca «si el usuario se
     lo pide», y el agente analista dice lo contrario desde el barrido anterior (P1-38). También es
     prosa: vía directa, aplicada en el mismo turno.
+25. La sección «Los principios» ilustraba cada guía con tipos de este árbol (P1-39). Una regla que
+    sólo se entiende con nombres locales se salta al leerla en otra aplicación, así que se reescribe
+    como regla sobre la forma del código. También es prosa: vía directa, aplicada en el mismo turno.
 
 ---
 
@@ -912,3 +926,9 @@ P1-37 y P1-38 son prosa: no tocan código, ni pruebas, ni configuración de comp
 volvió a pasar sobre el árbol con los dos aplicados y salió EXIT 0 con 0 diagnósticos, **44/44** en
 verde y format EXIT 0. Se pasa igualmente porque la regla no distingue: si el árbol cambió, se
 verifica.
+
+P1-39 también es prosa, y además en ficheros que no entran en la compilación: los dos agentes son
+markdown bajo `.github\`. La tríada no se pasa por eso, no por comodidad: `dotnet build`, `dotnet
+test` y `dotnet format` no leen un `.agent.md`, así que su resultado no diría nada de este cambio. Lo
+que sí se comprueba es la codificación de los dos ficheros —UTF-8 sin BOM, CRLF y salto final—, que es
+la única forma en que un markdown de este repositorio puede romper algo.

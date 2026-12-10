@@ -102,14 +102,13 @@ La tarea te dice **qué** cambiar; los principios te dicen **qué no escribir**.
 `.github\agents\analista.agent.md`, sección «Los principios»; aquí, lo que te toca a ti:
 
 - **KISS y YAGNI.** Si la tarea pide una sobrecarga, un auxiliar o una rama y no encuentras quién
-  la llame, para y repórtalo. Escribirla «porque lo dice la tarea» es el código que el punto `D-7`
-  descartó.
+  la llame, para y repórtalo. Escribirla «porque lo dice la tarea» es exactamente el código que el
+  plan descarta con un `D-nnn`.
 - **DRY.** Si al aplicar la tarea ves el mismo bloque ya escrito en otro método, para y repórtalo:
   la duplicación se unifica en el punto, no se propaga en el diff.
 - **SOLID y GRASP.** La responsabilidad va donde están los datos. No metas consultas en el
   controlador ni construyas a mano lo que se inyecta por constructor.
-- **LoD.** No materialices para luego recorrer el grafo de objetos: proyecta dentro de la consulta,
-  como ya se hace.
+- **LoD.** No materialices para luego recorrer el grafo de objetos: proyecta dentro de la consulta.
 - **PIT y SLAP.** No toques una prueba para que pase, y no mezcles niveles de abstracción en el
   mismo método.
 

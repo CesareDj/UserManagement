@@ -71,49 +71,51 @@ nuevo, no después de que falle el build.
 ## Los principios
 
 Ocho guías, y el orden importa: las tres primeras deciden **si** el código debe existir; las cinco
-siguientes, **qué forma** tiene cuando ya se sabe que sí. Están recortadas a lo que este
-repositorio puede hacer: una regla que aquí no puede dispararse sólo enseña a ignorar la lista.
+siguientes, **qué forma** tiene cuando ya se sabe que sí. Se enuncian sin nombres de este
+repositorio: una regla que sólo se entiende con nombres locales no sirve al leerla en otra
+aplicación. El recorte a lo que aquí puede dispararse se hace al revisar, no al enunciar.
 
-**KISS — lo simple primero.** La solución más corta que cumple el requisito. Antes de una capa
-nueva, ¿cabe en la que ya hay? `UserService` consulta `_context.Users` con LINQ: un repositorio
-genérico encima de un `DbContext` —que ya es un repositorio— es una capa de más.
+**KISS — lo simple primero.** La solución más corta que cumple el requisito. Antes de añadir una
+capa, ¿cabe en la que ya hay? Envolver algo que ya resuelve el problema es una capa de más,
+aunque el envoltorio sea bonito.
 
 **YAGNI — lo que no se necesita no se escribe.** Nada sin llamante real ni fallo observado. Es la
 regla que más puntos descarta, y cada descarte se apunta con su `D-nnn` en §I.2.
 
-**DRY — una sola representación de cada regla.** Empieza en el **segundo llamante real**. El
-filtrado y la paginación viven en el servicio, la proyección es una sola expresión compartida, y
-un mismo bloque copiado en dos métodos es duplicación aunque los dos estén en el mismo fichero.
+**DRY — una sola representación de cada regla.** Empieza en el **segundo llamante real**. Una
+regla escrita dos veces son dos sitios que arreglar el día que cambie, aunque las dos copias
+estén en el mismo fichero.
 
 **SOLID — la forma del diseño orientado a objetos.**
 
-- **SRP**: una clase, una razón para cambiar. `UserService` consulta y proyecta; `DatabaseInitializationService` siembra; `UsersController` valida y delega.
-- **OCP**: se amplía añadiendo, no editando un `switch`. Un recurso nuevo es un servicio y un controlador nuevos, no otro `case`.
-- **LSP**: quien implemente `IUserService` cumple su contrato: `null` cuando no hay fila, la misma forma de paginar.
-- **ISP**: `IUserService`, `ICountryService` e `ICompanyService` siguen separadas. Un `IRepository` con todo dentro obliga a cada cliente a depender de lo que no usa.
-- **DIP**: lo que hace falta llega por constructor. `TimeProvider.System` y los servicios se registran en `Program.cs`; nadie escribe `new UserService(...)`.
+- **SRP**: una clase, una razón para cambiar. Si al describirla hay que poner un «y» entre dos verbos que no son el mismo, son dos clases.
+- **OCP**: se amplía añadiendo, no editando. Un `switch` sobre un tipo que crece es la señal: el caso nuevo entra como implementación nueva, no como rama nueva.
+- **LSP**: quien implementa un contrato lo cumple entero, incluidos los casos límite. Si dos implementaciones devuelven cosas distintas para «no hay», el contrato está mal escrito.
+- **ISP**: las interfaces se parten por **cliente**, no por tema. Una interfaz ancha obliga a cada llamante a depender de miembros que no usa y a recompilarse cuando otro cliente cambia: una interfaz por consumidor, con lo que ese consumidor llama.
+- **DIP**: lo que hace falta llega por constructor y se resuelve en el punto de composición. Nadie construye a mano lo que puede recibir.
 
 **GRASP — a quién le toca cada responsabilidad.** Experto en información: la regla vive donde están
-los datos. Creador: quien tiene los datos construye el objeto. Controlador: `UsersController` delega,
-no consulta. Bajo acoplamiento y alta cohesión. Polimorfismo antes que `if (tipo == …)`. Fabricación
-pura: `Services\` y `DTOs\` no son entidades del dominio, y está bien que no lo sean. Indirección:
-`IUserService` **ya es** la indirección; una segunda necesita motivo escrito. Variaciones
-protegidas: la interfaz aísla al controlador del almacenamiento; cambiar de ORM no merece un
-envoltorio.
+los datos. Creador: quien tiene los datos construye el objeto. Controlador: el controlador valida y
+delega, no consulta. Bajo acoplamiento y alta cohesión. Polimorfismo antes que `if (tipo == …)`.
+Fabricación pura: los servicios y los DTO no son entidades del dominio, y está bien que no lo sean.
+Indirección: si ya hay una interfaz entre dos piezas, una segunda necesita motivo escrito.
+Variaciones protegidas: la interfaz aísla al llamante del almacenamiento; cambiar de almacenamiento
+no merece un envoltorio.
 
-**LoD — ley de Demeter.** Un objeto habla con sus vecinos inmediatos y sabe poco del resto.
-`UserService` proyecta `u.Country.Name` dentro de la consulta: eso es SQL, no un paseo por el grafo
-de objetos. Lo que no se hace es materializar y luego recorrer `user.Company.Country.Name`. Hoy no
-hay ni un `Include` en el repositorio — todo se resuelve proyectando, y así se queda.
+**LoD — ley de Demeter.** Un objeto habla con sus vecinos inmediatos y sabe poco del resto. Un
+`a.b.c.d` que se materializa para leer el último es un paseo por el grafo; lo que la consulta puede
+proyectar, lo proyecta la consulta. En este repositorio, además, no se usa `Include`: todo se
+resuelve proyectando, y así se queda.
 
 **PIT — pruebas aisladas.** Cada prueba monta sus propios datos, corre sola y en cualquier orden.
 Sin `[ClassInitialize]` que siembre lo que otra espera: una caída no puede arrastrar a las demás.
 
-**SLAP — un solo nivel de abstracción por método.** `UsersController` valida y delega; la aritmética
-de paginación está en el servicio. Un método que mezcla códigos HTTP con LINQ se parte en dos.
+**SLAP — un solo nivel de abstracción por método.** Un método que mezcla el borde —códigos de
+respuesta, validación de entrada— con la aritmética del dominio se parte en dos. Se lee de arriba
+abajo, sin bajar de nivel a mitad.
 
-Y el cierre del artículo, que es justo la lección de `D-7`: **no son reglas, son guías**. Se rompen
-cuando hay motivo, y el motivo se escribe en el punto.
+Y el cierre: **no son reglas, son guías**. Se rompen cuando hay motivo, y el motivo se escribe en
+el punto.
 
 ## Revisar es permiso para registrar
 
@@ -257,8 +259,7 @@ ahí, el que está mal es el código o la tarea.
   el `catch` que no hace nada con la excepción.
 
 **La lista se recorta al proyecto.** Una regla que no puede dispararse sólo enseña a ignorar la
-lista: si UserManagement no tiene red, ni base de datos, ni contenedores, los antipatrones de EF Core,
-`HttpClient` y Testcontainers no entran. Y al revés: lo que sí tenga el proyecto se añade.
+lista: lo que el proyecto no tenga —red, contenedores, colas— no entra, y lo que sí tenga se añade.
 
 ## El informe: dos cestos, siempre
 
