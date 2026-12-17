@@ -17,7 +17,7 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 
-    <!-- P0-1 (PLAN.md 0.5): fijamos el nivel de análisis en 8.0 para que el SDK
+    <!-- Fijamos el nivel de análisis en 8.0 para que el SDK
          no inyecte ningún "globalconfig" de analizadores adicional.
          AnalysisLevelStyle debe coincidir con AnalysisLevel; de lo contrario el
          SDK inyecta analysislevelstyle_all.globalconfig (116 reglas IDE en

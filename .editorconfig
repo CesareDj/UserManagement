@@ -43,7 +43,7 @@ dotnet_style_prefer_inferred_anonymous_type_member_name = true:suggestion
 dotnet_style_readonly_field = true:warning
 dotnet_style_require_accessibility_modifiers = always:warning
 
-# P1-7 - Conjunto estricto de reglas (PLAN.md 0.5 y 6.1).
+# Conjunto estricto de reglas.
 # Todas las reglas de análisis quedan fijadas a "error" de forma explícita, para que
 # el resultado del build no dependa del "globalconfig" que inyecta el SDK: este sube
 # algunas reglas a "warning" y, al combinarse con TreatWarningsAsErrors=true, el build

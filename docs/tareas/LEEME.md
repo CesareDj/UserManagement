@@ -1,25 +1,34 @@
-# Tareas de punto
+# Tareas y subtareas
 
-Una tarea por punto del plan, y el nombre del fichero **es** el identificador del punto:
-
-```
-P1-324.md   <-  el punto P1-324 de PLAN.md
-```
+Esta carpeta es el estado del trabajo. Todo lo que hay aquí, en la raíz, está **abierto** y es
+ejecutable; todo lo que está en `finalizadas\` está **cerrado** y no se ejecuta nunca.
 
 ## La carpeta es el estado
 
-No hay ninguna marca de «hecha» dentro del fichero. Está en un sitio o está en el otro:
-
 ```
-docs\tareas\P1-324.md               <- abierta: se puede ejecutar
-docs\tareas\finalizadas\P1-324.md   <- cerrada: archivo, no se ejecuta nunca
+Plan_TAR22.md               <- el plan de la tarea abierta
+TAR22_01.md                 <- subtarea abierta: se puede ejecutar
+TAR22_02.md                 <- subtarea abierta
+finalizadas\TAR22_01.md     <- subtarea cerrada: archivo
 ```
 
-El Programador sólo mira el nivel superior. Lo que está en `finalizadas\` no lo ve, así que no
-puede reejecutar un cambio ya aplicado aunque el plan diga otra cosa. Al cerrar un punto, el
-analista mueve el fichero con `git mv` para no perder el historial.
+No hay ninguna marca de «hecha» dentro del fichero. Se mueve, y con eso cambia de estado.
 
-Para ver qué hay y cuál toca:
+- **La tarea** la pone el usuario, con su número y su título (`TAR22`, «pantalla de inicio»).
+- **El plan** lo escribe el analista al empezar: `Plan_TAR22.md`.
+- **Las subtareas** también: `TAR22_01.md`, `TAR22_02.md`… numeradas en orden de ejecución y sin
+  renumerar nunca.
+- **El plan se borra al cerrar la rama.** No se guarda: lo que sobrevive son las subtareas
+  archivadas y la tabla de «Qué se hizo», que es lo que se copia al backlog.
+
+## Qué hay aquí ahora
+
+Sólo `finalizadas\`, con el histórico del sistema anterior (`P1-nnn`). Es registro, no trabajo: no
+se ejecuta, no se renumera y no se toca.
+
+En cuanto se abra la primera tarea con rama, aparecerán aquí su plan y sus subtareas.
+
+## Cómo se consulta
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\tareas.ps1
@@ -27,15 +36,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\tareas.ps1 -Pendientes
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\tareas.ps1 -Todas
 ```
 
-Sin modificador salen las abiertas; `-Todas` añade las archivadas. La herramienta avisa si el plan y
-la carpeta no dicen lo mismo: una tarea abierta cuyo punto ya está hecho, o una archivada cuyo
-punto sigue pendiente.
+Sin modificador salen las abiertas; `-Pendientes` filtra las que el plan da por pendientes; `-Todas`
+añade las archivadas. Termina diciendo cuál es la siguiente.
 
-## Todo punto lleva tarea
+## Quién mueve los ficheros
 
-También los de **vía directa**. Esos los aplica el analista y su tarea nace ya en `finalizadas\`:
-no es un contrato para el Programador, es la ficha del cambio, con el diff que se aplicó y la
-verificación que lo respaldó. Así todo lo que se ha hecho en el repo tiene su fichero, y se puede
-volcar a JIRA, TFS o donde haga falta sin reconstruirlo desde el historial de git.
-
-La plantilla y las reglas de escritura están en `docs\tarea-de-punto.md`.
+El **analista**, con `Move-Item`, cuando la subtarea está verificada y su fila del plan rellena. El
+**programador** no mueve nada. El **GitMaster** no toca esta carpeta salvo para borrar el plan al
+cerrar la rama.

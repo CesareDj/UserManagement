@@ -1,353 +1,197 @@
-# Flujo de trabajo con dos modelos
+# Flujo de trabajo con tres papeles
 
-UserManagement se mantiene con dos modelos de Copilot en la misma conversación de Visual Studio:
-uno **lento y con más razonamiento** (analiza, decide, revisa, actualiza el plan y prepara el
-commit) y otro **rápido** (escribe el código). El papel se elige con el **selector de agente** del
-chat (`Analista` o `Programador`) y el modelo con el **selector de modelo**; no hace falta cambiar
-de conversación.
+Un modelo **lento** (decide), uno **rápido** (escribe el código) y uno **rápido** (mueve git). El
+papel se elige con el **selector de agente** del chat y el modelo con el **selector de modelo**; no
+hace falta cambiar ficheros para probar combinaciones.
 
 ## Glosario, antes de seguir
 
-| Palabra | Qué es |
+| Término | Qué es |
 |---|---|
-| **Analista** | el modelo lento. Decide, escribe la tarea, revisa el diff, cierra el plan |
-| **Ejecutor** | el modelo rápido. Escribe el código que dice la tarea |
-| **Tarea** | la nota que escribe el analista con el cambio exacto: fichero, método, código de antes y de después. Plantilla en `docs\tarea-de-punto.md` |
-| **Ficheros de la tarea** | los que la tarea nombra en su línea «Ficheros a tocar». Normalmente uno |
-| **Preflight** | la comprobación previa: ¿esos ficheros están limpios en git? |
-| **Árbol limpio** | `git status` no muestra ningún cambio pendiente |
-| **Vía** | cómo se aplica un punto: **tarea** (la ejecuta el rápido) o **directa** (la aplica el analista). Ver más abajo |
-
-## El problema real: el traspaso
-
-Lo que se pierde al cambiar de modelo no es la velocidad, es el **contexto**. El modelo rápido
-no recuerda lo que razonó el lento: solo ve lo que queda escrito en el hilo, y el hilo se
-recorta cuando la conversación crece.
-
-Por eso el traspaso no puede ser una explicación en prosa. Tiene que ser un **artefacto**: la
-tarea de punto (`docs\tarea-de-punto.md`). Si la tarea está escrita, el ejecutor no necesita
-entender el porqué; si no está escrita, el ejecutor improvisa y hay que deshacerlo.
-
-## Las cuatro ruedas: agente, modelo, modo y permisos
-
-Cada turno se ajustan **cuatro** selectores, no uno: el **agente** elige el papel, el **modelo**
-elige *quién* responde, el **modo** elige *cuánto aguanta* antes de devolver el turno y los
-**permisos** eligen *qué puede ejecutar sin preguntar*.
-
-| Agente | Papel | Fichero |
-|---|---|---|
-| **Analista** | el que decide y escribe la tarea | `.github\agents\analista.agent.md` |
-| **Programador** | el ejecutor: escribe el código de la tarea | `.github\agents\programador.agent.md` |
-| **Agent** | genérico de Visual Studio, con todas las herramientas | — |
-| **Ask** | genérico de Visual Studio, sin herramientas | — |
-| **Debugger**, **Profiler**, **CppIndex**, **Modernize**, **MSBuild**, **Test** | integrados de Visual Studio o de extensiones; no son de este flujo | — |
-
-El selector de agente de Visual Studio 2026 (18.12) lista **exactamente** los diez de
-«Personalización de IA > Agentes». `Plan` **no está**: la documentación de Microsoft lo describe
-como una entrada de ese selector, pero la extensión instalada no trae ninguna descripción de ese
-agente —sólo restos del chat anterior, como el mensaje «Error al abrir el archivo del plan»—. Así
-que a día de hoy todo lo que hay en ese selector es un agente, y ninguno produce el plan del
-repo: `PLAN.md` lo escribe el analista.
-
-El agente **no** fija modelo a propósito: usa el que esté elegido en el selector, y así el mismo
-papel se puede probar con modelos distintos sin tocar ficheros. El frontmatter admite un campo
-`model:` para atarlo, pero aquí no se usa: los identificadores de modelo cambian con cada
-actualización de Copilot y un agente clavado a un modelo retirado deja de arrancar.
-
-El **modo** y los **permisos** son dos selectores distintos y también independientes:
-
-| Selector | Valor | Qué hace |
-|---|---|---|
-| Modo | **Interactivo** | Contesta y espera al siguiente mensaje |
-| Modo | **Autopilot** | Encadena pasos hasta que él considera que ha terminado |
-| Permisos | **Manual** | Pide confirmación antes de ejecutar una herramienta |
-| Permisos | **Permitir todo** (`Allow all`) | Ejecuta sin preguntar |
-
-Combinación correcta:
-
-- agente **Analista** + modelo lento + **Interactivo** + **Permitir todo**
-- agente **Programador** + modelo rápido + **Interactivo** + **Permitir todo**
-
-**`Permitir todo` no cambia lo que el agente sabe hacer, sólo si te avisa antes.** No da
-capacidades nuevas, no cambia el razonamiento, no cambia cuándo termina el turno —eso es el modo—
-y no cambia el modelo. Es un interruptor de «no me interrumpas», y por eso puede quedarse fijo en
-los dos papeles. `Manual` sigue siendo una opción legítima para el analista si quieres verlo pasar
-en cada escritura de `PLAN.md`, pero no es necesaria: la tarea y el `git diff` son la red, no el
-diálogo de aprobación.
-
-`Autopilot` está prohibido aquí para los dos papeles: encadena cambios sin parar y se salta el «si
-algo no encaja, para y reporta». El ejecutor no necesita `Autopilot` para ir rápido —eso lo dan el
-modelo y la tarea, que ya dice exactamente qué hacer—, y sí necesita parar en cuanto algo no cuadre.
-
-**`Autopilot` + `Manual` es la peor pareja**: las herramientas que no estén aprobadas de antemano se
-**rechazan** en vez de preguntar, así que el turno se corta a medias sin decir por qué. Si alguna
-vez se prueba `Autopilot`, va con `Permitir todo`, y nunca en este repo.
-
-**Los permisos no son una barrera, son un aviso.** La regla «git sólo con permiso explícito» vive
-en `.github\copilot-instructions.md`, es texto, y el selector de permisos no la conoce: con
-`Permitir todo`, si el agente decide que toca un `git commit`, no pregunta. Lo que protege de
-verdad es lo de siempre —árbol limpio antes, `git diff` después y una tarea que diga el cambio
-exacto—. Lo que más avisos genera es el terminal, y el ejecutor lo necesita para `dotnet build` y
-`dotnet test`, así que ahí no se puede recortar.
-
-El modo y los permisos se guardan **por sesión** y se pueden fijar por defecto en **Configurar
-valores predeterminados** (menú del modo) → ajustes de Chat. **No se pueden declarar en el
-`.agent.md`**: un agente no decide su propia libertad, y por eso esta tabla no se puede convertir
-en ficheros. Lo único que un agente sí puede acotar desde su frontmatter es la lista de `tools:`, y
-ésa sí es una protección permanente: al analista se le pueden dejar sólo las herramientas de
-lectura y escritura que necesita, y entonces da igual cómo esté el permiso.
-
-**Con `Permitir todo` no hay red.** Antes de pasarle la tarea al ejecutor, deja el árbol limpio
-(`git status`) o commitea lo anterior. Así, si la tarea estaba mal, `git diff` lo enseña y
-`git checkout -- .` lo deshace sin drama.
+| **Tarea** | lo que el usuario pide, con su número y su título: `TAR22`, «pantalla de inicio». Se escribe una vez y no se renumera |
+| **Plan** | `docs\tareas\Plan_<TAREA>.md`. De la tarea, no del proyecto. Vive dentro de la rama y se borra al cerrarla |
+| **Subtarea** | `docs\tareas\<TAREA>_nn.md`. La unidad de trabajo: un fichero de producción como mucho |
+| **Ficha** | el fichero de la subtarea. Dice **cómo**, con el diff literal |
+| **Vía** | `directa` o `tarea`: quién aplica la subtarea y cuándo nace su ficha |
+| **Rama** | `feature/`, `hotfix/` o `release/` + el número de tarea y un nombre corto |
+| **Árbol limpio** | `tools\estado.ps1` no muestra cambios pendientes |
+| **Preflight** | `tools\preflight.ps1`: ¿esos ficheros están limpios en git? |
 
 ## Reparto de papeles
 
-| Tarea | Modelo | Por qué |
+| Papel | Qué hace | Dónde |
 |---|---|---|
-| Decidir *si* hay que cambiar algo | lento | es juicio, no ejecución |
-| Elegir entre dos diseños | lento | requiere sopesar el repo entero |
-| Decidir la **vía** del punto | lento | es juicio: depende de si el cambio puede romper algo |
-| Escribir la tarea | lento | es el contrato (vía tarea) o la ficha del cambio (vía directa) |
-| Escribir el código de un punto de vía **tarea** | rápido | mecánico si la tarea está bien |
-| Escribir el código de un punto de vía **directa** | lento | no hay bucle que ahorrar; la ficha se escribe después |
-| Ejecutar build / test / format | rápido; el analista en vía directa | mecánico |
-| Revisar el diff resultante | lento | es juicio otra vez |
-| Marcar el punto en `PLAN.md` | lento | el plan es del usuario |
-| Regenerar la barra de progreso | rápido o lento | `tools\update-progress.ps1` |
-| `git commit` | lento, **con permiso** | el permiso es personal de cada conversación |
+| **Analista** | diagnostica, escribe el plan y las subtareas, aplica las de vía directa, revisa diffs | `.github\agents\analista.agent.md` |
+| **Programador** | aplica una subtarea al pie de la letra y verifica | `.github\agents\programador.agent.md` |
+| **GitMaster** | abre la rama, la cierra y la fusiona. Único que toca git | `.github\agents\gitmaster.agent.md` |
 
-## La vía: ¿tarea o directa?
+Ninguno hace el trabajo de otro. Y la separación que más importa: **el que decide que algo está
+hecho no es el que lo pone en `develop`**. Si se juntan, desaparece la única comprobación que hay
+entre «creo que está bien» y «está en la rama buena».
 
-La vía no decide **si** hay tarea —todo punto lleva la suya— sino **quién la ejecuta y cuándo
-nace**. Una tarea contiene el diff literal, así que escribirla cuesta lo mismo que el cambio: lo
-que se ahorra con la vía directa es el **bucle de verificación**, no el documento.
+## Las cuatro ruedas: agente, modelo, modo y permisos
 
-| Vía | Cuándo | Quién la aplica | Dónde nace su tarea |
-|---|---|---|---|
-| **directa** | el cambio no puede romper la compilación ni la suite: una línea, un `??`, envolver una llamada en `Task.Run`. Sin tipos nuevos, sin firmas, sin `.resx`, sin pruebas | el analista, al cerrar el barrido | ya en `docs\tareas\finalizadas\`, con el diff aplicado |
-| **tarea** | el cambio puede romper algo y habrá que iterar sobre errores: tipos nuevos, métodos reordenados, firmas, recursos, pruebas | el ejecutor | en `docs\tareas\`, y se archiva al cerrarla |
+- **Agente** — el papel. Se elige en el selector; el agente elegido **es** el papel.
+- **Modelo** — lento para el analista, rápido para el programador y el GitMaster. El GitMaster no
+  razona: ejecuta comandos y mira códigos de salida. Un modelo de razonamiento ahí es peor que
+  inútil, porque cuando un merge dé conflicto **improvisará**.
+- **Modo** — `Interactivo` + `Permitir todo` para los tres. Lo que protege no es el permiso, es el
+  reparto de papeles y la revisión del diff.
+- **Permisos** — **aquí está el cambio importante.** Copilot pregunta antes de ejecutar herramientas
+  y se para, y con `git` eso es la mitad de las interrupciones. La solución no es contestar «sí»
+  cada vez: es **negar `git*`** en las reglas de auto-aprobación del terminal, dejando permitidos
+  `dotnet*` y `powershell*`. Con eso el analista y el programador **no pueden** lanzar git ni
+  queriendo — tendrían que pedir permiso, y su ficha les prohíbe pedirlo. El GitMaster sí pregunta,
+  y ahí contestas tú.
 
-La pregunta no es «¿sé hacerlo?» —siempre se sabe— sino «¿voy a tener que pelearme con el
-compilador?». Si la respuesta es que no, el analista aplica el cambio y escribe la ficha después.
-
-**La vía se decide al confirmar el hallazgo, no al terminar la tarea.** No hace falta esperar al
-final del análisis: en el momento en que el defecto está confirmado ya se conoce la forma del
-arreglo. Si no se conoce, no es un hallazgo, es una sospecha, y las sospechas se descartan, no se
-escriben. Así que la vía se decide a la vez que el peso, con el mismo dato delante.
-
-Cuatro reglas que la sostienen:
-
-1. **La tarea de un punto de vía directa nace cerrada.** Se escribe cuando el cambio ya está
-   aplicado y verificado, y va directa a `docs\tareas\finalizadas\`. Nunca al nivel superior: un
-   fichero abierto es una orden, y esa orden no es del ejecutor.
-2. **Se aplica al final del barrido, nunca durante.** Si el analista toca código mientras sigue
-   revisando, el resto del análisis se hace sobre otro árbol. Primero se revisa el área entera y
-   se decide la vía de cada hallazgo; después se aplican los directos de una vez y se verifica
-   una sola vez.
-3. **La vía se escribe en el plan**, en el detalle del punto (`§XXXN.1`), en la línea de riesgo,
-   peso y ficheros. Así el ejecutor ve de un vistazo qué puntos no son suyos.
-4. **La carpeta es el estado.** Al cerrar un punto de vía tarea, `git mv` del fichero a
-   `docs\tareas\finalizadas\`. No hay ninguna marca de «hecha» dentro de la tarea, y el ejecutor
-   no ve lo que está archivado.
-
-Un cambio sin punto en el plan es un cambio sin rastro: la vía directa **sólo se aplica si en ese
-mismo mensaje hay permiso para escribir `PLAN.md`**. Si el usuario sólo pidió «busca cosas», el
-analista las propone con su vía y espera.
-
-Lo que **no** cambia con esto: el analista sigue sin escribir código a mitad de un barrido, sigue
-sin decidir solo y sigue sin commitear. La vía directa no es «el analista programa»; es «el
-analista se ahorra pedir su propio trabajo».
+Los permisos **no son una barrera, son un aviso**: la regla «git es del GitMaster» vive en
+`.github\copilot-instructions.md`, que es texto, y el selector de permisos no la conoce. Por eso la
+negación en el IDE es lo que la hace real. Si un día el agente consigue ejecutar git, el turno está
+mal: se para y se reporta.
 
 ## El ciclo, paso a paso
 
-1. **Agente `Analista`** (modelo lento). Se le da el punto del plan, el síntoma o un barrido. Lee
-   lo que haga falta, razona y, por cada hallazgo que confirma, decide **peso y vía** en el mismo
-   momento. Un hallazgo sin vía no está terminado.
-2. **Cierre de los puntos de vía directa**, si los hay. El analista los aplica de una vez —nunca a
-   mitad del barrido—, corre la verificación una sola vez, los marca en `PLAN.md` y escribe su
-   tarea ya archivada en `docs\tareas\finalizadas\`: es la ficha del cambio, no una orden.
-3. **Guardar la tarea** de los puntos de vía **tarea**: `docs\tareas\P1-nnn.md`. **El nombre del
-   fichero es el identificador del punto**, así que el plan y la tarea se encuentran solos, sin
-   índice. Si el hilo se recorta, la tarea sobrevive en disco. Cuando el punto se cierra,
-   `git mv` a `docs\tareas\finalizadas\`.
-4. **Preflight antes de programar.** `tools\preflight.ps1 -Files <los de la tarea>` comprueba
-   que esos ficheros están limpios en git. Si dice `[ALTO]`, `git stash push -u -- <fichero>`
-   (o commitear, con permiso). El motivo no es la limpieza por la limpieza: es que **el diff
-   que aparezca después sea todo del ejecutor**. Con cambios previos mezclados no se puede
-   revisar ni deshacer sin arrastrarlos.
-5. **Agente `Programador`** (modelo rápido). No hace falta decirle cuál: ejecuta
-   `tools\tareas.ps1 -Pendientes`, que lista las tareas de `docs\tareas\` cruzadas con el estado
-   del plan, y coge la primera. Aplica esa, verifica y pega la salida. **Una tarea, una tanda**:
-   las demás son otro turno. Si prefieres ser explícito, pega la ruta de la tarea en el mensaje
-   y nada más.
-6. **Revisar la salida**. Si el ejecutor reportó un desajuste, se vuelve al paso 1 con ese dato.
-7. **Agente `Analista` sobre el diff** (modelo lento). Revisar el diff, no el repo entero: el repo
-   ya está revisado; lo nuevo es el diff.
-8. **Cierre** (modelo lento): marcar el punto en `PLAN.md`, regenerar la barra, dejar el commit
-   **preparado** —`git status --short`, `git diff --stat` y el mensaje exacto— y esperar. El
-   commit se hace cuando el usuario escribe «comitea», ni antes ni por iniciativa propia.
+### 0. Abrir la rama
+
+Agente **GitMaster**. Se le saluda o se le dice «comenzamos» y él mira dónde estás antes de
+proponer nada:
+
+| Lo que ve | Lo que pregunta |
+|---|---|
+| HEAD suelto | «No estás en ninguna rama. No toco nada» |
+| Merge a medias | «Hay un merge sin terminar. ¿Lo termino o lo aborto?» |
+| En `develop`, limpio | «¿Abrimos rama? Dame tipo, número de tarea y nombre corto» |
+| En `develop`, con cambios | «¿Me los llevo a una rama nueva?» (`switch -c` se los lleva) |
+| En rama, limpia o sucia | «¿Seguimos o cerramos?» |
+
+Con los tres datos crea `<tipo>/<TAREA>_<NombreCorto>` desde `develop` actualizado y la sube vacía,
+como copia de seguridad.
+
+**Tipos:** `feature/` (funcionalidad nueva **y refactorización**), `hotfix/` (corrección urgente) y
+`release/` (congelar una versión; no se propone hasta que haya versiones). **`master` no se toca.**
+
+### 1. La tarea
+
+El usuario da el número y el título. El **analista** escribe `docs\tareas\Plan_<TAREA>.md` y, a
+partir de ahí, las subtareas `_01`, `_02`… numeradas en orden de ejecución.
+
+Si es una **refactorización** —no hay tarea de cliente, se busca qué mejorar— es una tarea igual:
+su rama, su plan, sus subtareas. No hay dos mecanismos.
+
+### 2. Preflight
+
+`tools\preflight.ps1 -Files <los de la ficha>` comprueba que esos ficheros están limpios. Si dice
+`[ALTO]`, se para. El motivo no es la limpieza por la limpieza: es que **el diff que aparezca después
+sea todo del que programa**. Si hay cambios a medias mezclados, no se puede revisar ni deshacer sin
+arrastrarlos.
+
+### 3. Ejecutar
+
+- **Vía `tarea`** — agente **Programador**. Abre la ficha, aplica sólo eso, verifica y pega la salida.
+- **Vía `directa`** — la aplica el **analista**, al final de la revisión, y su ficha nace ya
+  archivada. No pasa por el programador.
+
+### 4. Revisar
+
+El analista mira el diff por radio de daño y archiva la subtarea: mueve el fichero a
+`finalizadas\` y rellena su fila en el plan con la columna «Qué se hizo».
+
+### 5. Probar
+
+**El usuario prueba.** Cuando está conforme, dice «terminamos».
+
+### 6. Cerrar la rama
+
+Agente **GitMaster**, que ejecuta en este orden:
+
+```
+tríada · imprime la tabla del plan · fetch · merge origin/develop en la rama
+tríada otra vez · push rama · switch develop · pull · merge --no-ff · push
+borra la rama local y la remota · borra el plan · commit · push
+```
+
+**La tríada es la puerta.** Si sale en rojo, no fusiona y da el número exacto del error.
+
+**El conflicto se sufre en la rama, nunca en `develop`.** Por eso el `merge origin/develop` va
+antes: si choca, `develop` no ha visto nada. El GitMaster **no resuelve, no aborta y no comitea**:
+escribe los ficheros en «Conflictos de GIT» del plan, con la clave `ours` = la rama y `theirs` =
+`develop`, y para. El analista crea la subtarea siguiente, arregla el conflicto y verifica; entonces
+el GitMaster hace `git add` + `git commit --no-edit` y sigue.
+
+**`--no-ff` no es adorno.** Sin él, si `develop` no se ha movido, git sólo adelanta la etiqueta y la
+rama desaparece del dibujo: parece que esos commits se hicieron directamente en `develop`. Con
+`--no-ff` queda el commit de fusión, y por eso borrar la rama después no borra nada.
+
+**Borrar la rama va después del merge, siempre.** `git branch -d` (minúscula) se niega a borrar una
+rama sin fusionar; `-D` la borra a la fuerza y los commits quedan huérfanos.
 
 ## El informe de cierre: dos cestos, siempre
 
-Al terminar un barrido, el analista no suelta un párrafo largo ni una lista de veinte líneas. Da
-**dos cestos y nada más**, porque son las dos únicas preguntas que el usuario necesita responder:
+El turno del analista termina con dos cestos y nada más, porque son las dos únicas preguntas que el
+usuario tiene que contestar:
 
-1. **Lo que encontré y apliqué.** Una línea por punto, con el identificador y el fichero. Ya está
-   hecho y verificado; no hay nada que decidir.
-2. **Lo que encontré y dejo al programador.** Una línea por punto, con el identificador y la ruta
-   de su tarea. Esto es lo que se le pasa al ejecutor cuando se comitee.
+1. **Lo que encontré y apliqué** — una línea por subtarea.
+2. **Lo que encontré y dejo al programador** — una línea por subtarea, con la ruta de la ficha.
 
-Debajo, el estado del árbol y el mensaje de commit preparado. Nada de explicar el razonamiento
-otra vez: el razonamiento está en el plan, en la sección de la iteración.
+Debajo, la salida de `tools\estado.ps1`. Sin razonamiento repetido: ya está en el plan. Sin mensaje
+de commit preparado: el commit no es suyo.
 
-Si un cesto está vacío, se dice «nada» y no se rellena. Un informe con un solo cesto es una
-señal legítima —todo era de vía directa, o todo era de vía tarea—, no un error.
+## El plan no es del proyecto
 
-## El plan no es una tarea
+Un plan troncal para toda la aplicación obliga a que cada rama lo edite, y entonces **cada merge
+choca en ese fichero**. Por eso el plan es de la tarea, vive dentro de la rama y se borra al
+cerrarla. Lo que sobrevive son las subtareas archivadas y la tabla que el GitMaster imprime antes de
+borrar: eso es lo que se copia a Jira o a la herramienta que pida el cliente.
 
-Es el error más caro y el más fácil de cometer. El plan dice **qué** y **por qué**; la tarea
-dice **cómo**, con el código literal de antes y de después.
-
-Si al ejecutor se le dice «he metido puntos nuevos en el plan, ejecútalos», tiene que deducir
-el código del plan, y saldrá una versión distinta de la acordada. Por eso el agente
-`.github\agents\programador.agent.md` le prohíbe deducir tareas y le manda pedirla.
-
-Consecuencia práctica: **cada punto necesita su tarea**. Los de vía tarea, antes de programarse, en
-`docs\tareas\P1-nnn.md`; los de vía directa, después de aplicarse, en
-`docs\tareas\finalizadas\P1-nnn.md`. Si el analista añade varios puntos de golpe, escribe todas sus
-tareas y luego se van pasando de una en una.
-
-Y la consecuencia para el usuario, que es la que de verdad ahorra ruido: **el plan es cosa de dos,
-el analista y él**. Al ejecutor no se le habla del plan; se le habla de tareas. No necesita saber
-qué punto hay detrás ni cuál es su identificador: le basta con «ejecuta las tareas pendientes».
-Meter el plan en esa conversación sólo abre la puerta a que deduzca el código.
-
-## Cómo encuentra el ejecutor su tarea
-
-Sin que el usuario tenga que decir cuál: **el nombre del fichero es el identificador**. El punto
-`P1-324` del plan tiene su tarea en `docs\tareas\P1-324.md`.
+## Cómo encuentra el programador su subtarea
 
 ```
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\tareas.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\tareas.ps1 -Pendientes
 ```
 
-Saca una línea por tarea con su estado —`PENDIENTE`, `hecha`, `FINALIZADA` o `sin plan`—, avisa de
-las incoherencias (una abierta cuyo punto ya está hecho, una archivada cuyo punto sigue pendiente, o
-una tarea sin punto en el plan) y termina con
-`Siguiente: P1-nnn  ->  docs\tareas\P1-nnn.md`. El ejecutor abre ese fichero y para. El usuario
-no tiene que leer nada ni elegir nada.
+Saca las subtareas **abiertas** del plan vigente y termina con `Siguiente: TAR22_01  ->
+docs\tareas\TAR22_01.md`. Abre **ese** fichero y aplica **solo** ese. Si hay varias, hace la primera
+y para: las demás son otra tanda.
 
-Sin modificador sólo salen las **abiertas**: lo que está en `finalizadas\` no se lista y no se
-ejecuta. `-Todas` las añade, para revisarlas o volcarlas a JIRA.
-
-**Y no tiene que recordar ningún identificador.** Cualquiera de estas frases es la misma orden:
-«ejecuta las tareas pendientes», «ejecuta las tareas que te he puesto», «revisa el plan y ejecuta
-las tareas», «haz lo siguiente». Las cuatro acaban en `tools\tareas.ps1 -Pendientes` y en la
-primera tarea de la lista. «Revisa el plan» **no** autoriza a deducir el código del plan: el plan
-sólo se consulta para saber si el punto ya está hecho. Si el usuario no sabe qué tareas hay, es lo
-normal —para eso está la herramienta—, no un dato que le falte.
-
-## Lo que no se le pide al analista
-
-«Busca cambios que implementar» es la peor petición posible: sin un objetivo concreto, el
-analista tiene que justificar la revisión y acaba inventando hallazgos de relleno. Funciona
-mucho mejor apuntar a algo:
-
-- «revisa `LanguageController` por concurrencia»
-- «¿puede `X` lanzar antes de que `Y` esté listo?»
-- «este test falla a veces, mira por qué»
-- «este punto del plan, ¿sigue teniendo sentido?»
+`finalizadas\` no se mira, no se ejecuta y no se mueve: lo que está ahí ya está aplicado y
+verificado.
 
 ## Reglas de convivencia
 
-- **Una tarea, un turno.** Si en el mismo turno del ejecutor se cuelan otras peticiones, el
-  ejecutor hereda el razonamiento del analista y se distrae. La tarea va al final y sola.
-- **El ejecutor no deduce tareas.** Si no se la pegan, la pide. Deducirla de `PLAN.md` es la
-  forma más rápida de que implemente una versión distinta de la acordada.
-- **El analista no implementa puntos de vía tarea.** Si empieza a escribir el código de una tarea,
-  se pierde la ventaja: eso lo escribe el rápido. La única excepción son los puntos de **vía
-  directa**, que cierra él, al final del barrido y de una sola vez.
-- **Nada se cierra sin tarea.** Un punto cerrado deja su fichero en `docs\tareas\finalizadas\`, sea
-  cual sea la vía. Si no está, el punto no está cerrado, por mucho que el plan diga «hecho».
-- **Nada de "está todo bien" sin pegar la salida.** Vale para los dos modelos.
-- **El permiso de commit no se hereda.** Ni entre turnos ni entre modelos. La única palabra que
-  autoriza es «comitea», y vale sólo para el turno en que se escribe: «hazlo», «adelante»,
-  «tienes tareas para hacer» o que se acabe el turno no son permiso. Si un mensaje se puede leer
-  como encargo o como permiso, es encargo.
+- **El permiso de git no se hereda porque no existe.** El analista y el programador no lo tienen
+  nunca. El GitMaster lo tiene siempre, pero sólo actúa con «comenzamos» y «terminamos».
+- **Un commit por tarea.** No hay puntos de guardado intermedios: la rama es la unidad y el historial
+  lo dice con el commit de fusión.
+- **La carpeta es el estado.** Una subtarea abierta se ejecuta; una archivada, no.
+- **Un fichero de producción por subtarea.** Si hacen falta tres, son dos subtareas.
+- **Nadie cambia una prueba para que pase.**
 
 ## Lo que nunca se delega
 
-- Decidir *si* un cambio merece la pena.
-- Elegir entre dos diseños posibles.
-- Interpretar «esto está mal».
-- Dar un punto del plan por cerrado.
-- Escribir en `PLAN.md`.
-- Commitear.
+- Decidir si algo está bien: lo prueba el usuario.
+- Resolver un conflicto de merge: lo hace el analista, no el GitMaster.
+- Commitear sin que el usuario diga «terminamos».
+- Tocar `master`.
 
 ## Frases que evitan el 80 % de los problemas
 
-- «Si no hay nada real, dilo y para.» — corta la invención de hallazgos de relleno.
-- «¿Este cambio puede romper la compilación? Si no, lo aplicas tú y escribes la ficha al cerrar.»
-  — decide la vía sin darle vueltas.
-- «Pega la salida real de la verificación.» — corta el "hecho" sin comprobar.
-- «Toca solo los ficheros de la tarea.» — corta el reformateo accidental.
-- «Si algo no encaja, para y repórtalo con la línea exacta.» — corta la improvisación.
+- «No toques nada más que lo que dice la ficha.» — corta el reformateo accidental.
+- «Pega la salida de la verificación.» — corta el «creo que compila».
+- «Para y reporta el desajuste con la línea exacta.» — corta la improvisación.
+- «¿Quién llama a esto?» — corta el código muerto antes de escribirlo.
 
 ## Lo que este flujo no hace
 
-Estas decisiones se toman una vez y no se vuelven a discutir cada vez que aparece una herramienta
-nueva que propone lo contrario. Lo que sigue no es una lista de deseos: es lo que ya se hace, y
-por qué.
-
-**Cómo se revisa y cómo se corrige:**
-
-- **Por radio de daño, no por orden de fichero.** Primero lo que puede corromper datos o perder
-  ficheros, después la concurrencia y el hilo de UI, después los recursos y los procesos, después
-  las pruebas, y el estilo al final.
-- **Los atajos de las pruebas se vetan**, aunque el build esté verde: una prueba desactivada, una
-  aserción vaciada o un `catch` mudo convierten «no cambies una prueba para que pase» en algo
-  comprobable. Se reporta y se para.
-- **El bucle de corrección está acotado.** Si el número de errores no baja en tres intentos, se
-  para y se pega el estado. Un bucle que no progresa es el síntoma de que la tarea está mal.
-- **Antipatrones concretos**, no consejos genéricos: reloj inyectable en vez de `DateTime.Now`,
-  nada de sincronizar sobre `async`, `async void` sólo en manejadores de evento.
-- **La versión manda.** Se escribe con el C# que admite el `LangVersion` del proyecto, y la lista
-  de qué se puede usar está en los dos agentes. No se sube la versión para que compile una sintaxis
-  nueva: eso es un punto del plan con su propia tarea.
-- **La lista se recorta al proyecto.** Una regla que nunca puede dispararse sólo enseña a ignorar
-  la lista, así que los antipatrones de lo que el proyecto no tiene no entran.
-
-**Y lo que directamente no se hace:**
-
-- **Plan en prosa por tarea.** Al ejecutor se le da el cómo, no el qué. Un plan escrito para que
-  otro lo interprete acaba en una versión distinta de la acordada.
-- **Commit por tarea.** El commit lo autoriza el usuario, punto por punto, y el permiso no se
-  hereda entre turnos. El árbol sucio es el estado normal; el commit es la excepción.
-- **Un tercer papel de QA.** El QA lo hace el usuario; añadir un agente sólo reparte la
-  responsabilidad sin quitarle trabajo a nadie.
-- **Automatismos que se ejecutan solos** —hooks, servidores de herramientas, pasos que descargan
-  paquetes. En Visual Studio no hay dónde engancharlos, y lo que hacían lo hace la revisión del
-  diff. Un servidor de navegación de código por Roslyn queda como opción pendiente de permiso, no
-  como parte del flujo.
-- **Stack que el proyecto no tiene.** Las convenciones se escriben para el código que hay, no para
-  el que tendría otro proyecto.
+- No publica en `master`: la integración continua es de `develop`.
+- No etiqueta versiones: `release/` sólo se abre cuando exista esa convención.
+- No resuelve merges solo.
+- No guarda planes: el registro son las subtareas archivadas.
 
 ## Requisito de instalación
 
 Visual Studio solo inyecta `.github\copilot-instructions.md` si está activada la casilla
-**Tools > Options > All Settings > GitHub > Copilot > Copilot Chat > "Enable custom
-instructions to be loaded from .github/copilot-instructions.md files and added to requests"**.
-Sin esa casilla, las reglas duras no llegan y el flujo vuelve a depender de la memoria.
+**Tools > Options > All Settings > GitHub > Copilot > Copilot Chat > "Enable custom instructions to
+be loaded from .github/copilot-instructions.md files and added to requests"**.
 
-Los dos agentes viven en `.github\agents\` y el chat nuevo los lista en el **selector de agente**
-en cuanto se abren el repo o la solución; no hay nada que registrar. Si no aparece el selector de
-agente, es que sigue activo el chat anterior: se cambia con la casilla **Use new Copilot chat
-experience** (mismas opciones) y reiniciando Visual Studio.
-
-El **Administrador de agentes** (selector de agente > «Administrador de agentes», o
-**Personalización de IA > Agentes**) sirve para **ver, editar y crear** agentes, no para
-lanzarlos: ahí `Analista` y `Programador` salen con origen «Personalizado (área de trabajo)», que
-es la señal de que Visual Studio los ha leído del repo. El agente se **elige** en el selector del
-chat, y el modelo se sigue eligiendo aparte, con su propio selector.
+Los tres agentes viven en `.github\agents\` y el chat los lista en el **selector de agente**. Si no
+salen, hay que reiniciar la ventana del chat para que relea la carpeta.
