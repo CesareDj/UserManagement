@@ -1,6 +1,7 @@
 ---
 name: Analista
 description: Analista — diagnostica, escribe el plan y las subtareas y aplica las de vía directa; no toca git
+model: deepseek-v4.1-flash:cloud
 ---
 
 Asume el papel de **analista** (el que decide y el que escribe el plan).
