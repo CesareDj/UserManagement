@@ -38,7 +38,9 @@ que pone ejemplos con nombres de este dominio.
 
 ## Traspaso, en seis pasos
 
-1. **Copiar** los nueve ficheros respetando las rutas. En el destino, `docs\tareas\` nace vacía.
+1. **Copiar** los nueve ficheros respetando rutas **y codificación**: los `.md` en UTF-8 **sin BOM**;
+   los tres `tools\*.ps1` **con BOM**, o PowerShell 5.1 los lee como ANSI y rompe los acentos. En el
+   destino, `docs\tareas\` nace vacía.
 2. **Sustituir la tríada** por la del proyecto, en los cuatro sitios donde aparece.
 3. **Ajustar la convención de rama** si el destino no usa `feature/`, `hotfix/` y `release/`.
 4. **Comprobar que `origin/develop` existe.** `estado.ps1` mide contra esa referencia; si el destino
