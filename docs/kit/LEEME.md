@@ -1,17 +1,19 @@
-# El kit de tres papeles
+# El kit de dos papeles
 
 Qué es, qué ficheros lo componen y cómo se lleva a otro proyecto.
 
-**Versión del kit:** 2.1 — 18 de diciembre de 2026.
+**Versión del kit:** 3 — 18 de diciembre de 2026.
 
 ## Qué es
 
-Un esquema para que un asistente escriba código sin desmadrarse: **tres papeles con permisos
-distintos**, un plan por tarea y **git en manos de uno solo**. No depende del lenguaje: nació en una
-API .NET y se lleva igual a cualquier repositorio con ramas.
+Un esquema para que un asistente escriba código sin desmadrarse: **dos papeles**, un plan por tarea y
+**git en manos de uno solo y sólo con una orden**. No depende del lenguaje: nació en una API .NET y
+se lleva igual a cualquier repositorio con ramas.
 
-La idea que lo sostiene todo: **el que decide que algo está bien no es el que lo pone en
-`develop`**. Los tres agentes, el plan por tarea y la carpeta como estado existen para que sea verdad.
+La idea que lo sostiene todo: **el que decide que algo está bien no es el que lo escribe**. El
+analista decide y revisa; el programador ejecuta una ficha sin criterio propio. Que el analista
+también mueva git no rompe esa separación: la refuerza, porque git deja de ser un papel y pasa a ser
+una puerta que sólo abre una orden explícita del usuario.
 
 Estos documentos están escritos para que una IA los lea rápido: frases cortas, tablas y listas. Si
 alguno crece, se condensa antes de añadirle nada.
@@ -20,14 +22,13 @@ alguno crece, se condensa antes de añadirle nada.
 
 | Fichero | Qué hace | Al traspasar |
 |---|---|---|
-| `.github\copilot-instructions.md` | las reglas duras, para los tres papeles | personalizar la tríada |
-| `.github\agents\analista.agent.md` | decide, escribe el plan y las subtareas | personalizar la tríada |
+| `.github\copilot-instructions.md` | las reglas duras, para los dos papeles | personalizar la tríada |
+| `.github\agents\analista.agent.md` | decide, escribe el plan y las subtareas y mueve git con orden | personalizar la tríada |
 | `.github\agents\programador.agent.md` | aplica una subtarea al pie de la letra | personalizar la tríada |
-| `.github\agents\gitmaster.agent.md` | el único que toca git | nada |
 | `docs\flujo-de-trabajo.md` | el ciclo completo entre papeles | personalizar la tríada |
 | `docs\tarea-de-punto.md` | plantilla de subtarea y ejemplo relleno | rehacer el ejemplo |
 | `docs\tareas\LEEME.md` | cómo funciona la carpeta de tareas | nada |
-| `tools\estado.ps1` | git de sólo lectura para analista y programador | nada |
+| `tools\estado.ps1` | git de sólo lectura, para los dos | nada |
 | `tools\tareas.ps1` | dice qué subtarea toca | nada |
 | `tools\preflight.ps1` | ¿esos ficheros están limpios en git? | nada |
 
@@ -37,11 +38,11 @@ que pone ejemplos con nombres de este dominio.
 
 ## Traspaso, en seis pasos
 
-1. **Copiar** los diez ficheros respetando las rutas. En el destino, `docs\tareas\` nace vacía.
+1. **Copiar** los nueve ficheros respetando las rutas. En el destino, `docs\tareas\` nace vacía.
 2. **Sustituir la tríada** por la del proyecto, en los cuatro sitios donde aparece.
 3. **Ajustar la convención de rama** si el destino no usa `feature/`, `hotfix/` y `release/`.
 4. **Comprobar que `origin/develop` existe.** `estado.ps1` mide contra esa referencia; si el destino
-   integra en `main`, cámbiala en el script y en los tres agentes.
+   integra en `main`, cámbiala en el script y en los dos agentes.
 5. **Fijar el modelo** de cada agente en su frontmatter. Los identificadores son de cada instalación:
    los de este equipo no valen en otro.
 6. **Probar el circuito** con una tarea de mentira: abrir rama, plan de una subtarea, aplicarla,
@@ -51,7 +52,7 @@ Al terminar, borrar `docs\tareas\finalizadas\`: es el histórico de este proyect
 
 ## Lo que hay que cambiar: la tríada
 
-Aparece en `copilot-instructions.md`, en los tres agentes y en `flujo-de-trabajo.md`. En este
+Aparece en `copilot-instructions.md`, en los dos agentes y en `flujo-de-trabajo.md`. En este
 proyecto es:
 
 ```
@@ -124,7 +125,7 @@ Cada `.agent.md` admite un `model:` opcional. Si se pone, al elegir el agente el
 
 ```
 ---
-name: GitMaster
+name: Analista
 description: …
 model: deepseek-v4.1-flash:cloud
 ---
@@ -145,9 +146,9 @@ Requiere Visual Studio 18.4 o posterior.
 
 ### Un modelo lento para decidir, uno rápido para ejecutar
 
-El analista razona; el programador y el GitMaster ejecutan. Un modelo de razonamiento en el GitMaster
-es peor que inútil: cuando un merge dé conflicto, **improvisará** en vez de parar y reportar. Ese
-papel necesita obediencia, no criterio.
+El analista razona; el programador ejecuta. Un modelo de razonamiento en el programador es peor que
+inútil: cuando una ficha no encaje, **improvisará** en vez de parar y reportar. Ese papel necesita
+obediencia, no criterio.
 
 ## Lo que no se copia
 
@@ -155,3 +156,23 @@ papel necesita obediencia, no criterio.
 - `tools\generate-analysis-config.ps1` — específico de .NET y de sus analizadores.
 - `.editorconfig`, `Directory.Build.props`, `.gitattributes` — son del proyecto, no del kit.
 - `README.md`, si lo hay — describe la aplicación, no el método de trabajo.
+
+## Por qué dos papeles y no tres
+
+La versión 2 traía un tercer agente, **GitMaster**, el único que tocaba git. Se quitó por una razón
+medida, no por gusto: **nunca fue un contrapeso**. El flujo era «el analista arregla, verifica la
+tríada y para; el GitMaster comitea». El GitMaster no revisaba el diff, no juzgaba el arreglo y no
+podía negarse salvo que la tríada estuviera en rojo, cosa que ya había comprobado el analista. Lo
+único que añadía era teclear `git commit` y un salto de agente que el usuario tenía que recordar.
+
+Lo que sí protegía se conserva, pero como **regla** en vez de como papel:
+
+| Antes, por reparto de papeles | Ahora, por regla explícita |
+|---|---|
+| El programador no toca git | Sigue sin tocarlo: es su regla dura |
+| Sólo el GitMaster mueve git | El analista, **sólo** con «comenzamos», «terminamos» o «comitea» |
+| El GitMaster comitea rutas del plan | El analista también: rutas exactas, nunca `-A` |
+| Al GitMaster se le pedía permiso en cada comando | `git*` **siempre pregunta** en el IDE |
+
+El coste real del tercer papel era que el usuario tenía que recordar quién era quién. Ese coste se
+pagó durante toda una tarde.

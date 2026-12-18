@@ -1,8 +1,8 @@
-# Flujo de trabajo con tres papeles
+# Flujo de trabajo con dos papeles
 
-Un modelo **lento** (decide), uno **rápido** (escribe el código) y uno **rápido** (mueve git). El
-papel se elige con el **selector de agente** del chat y el modelo con el **selector de modelo**; no
-hace falta cambiar ficheros para probar combinaciones.
+Un modelo **lento** (decide, escribe y mueve git cuando se lo ordenan) y uno **rápido** (escribe el
+código). El papel se elige con el **selector de agente** del chat y el modelo con el **selector de
+modelo**; no hace falta cambiar ficheros para probar combinaciones.
 
 Para llevar este esquema a otro proyecto, ver `docs\kit\LEEME.md`.
 
@@ -23,39 +23,39 @@ Para llevar este esquema a otro proyecto, ver `docs\kit\LEEME.md`.
 
 | Papel | Qué hace | Dónde |
 |---|---|---|
-| **Analista** | diagnostica, escribe el plan y las subtareas, aplica las de vía directa, revisa diffs | `.github\agents\analista.agent.md` |
+| **Analista** | diagnostica, escribe el plan y las subtareas, aplica las de vía directa, revisa diffs y mueve git **sólo con orden** | `.github\agents\analista.agent.md` |
 | **Programador** | aplica una subtarea al pie de la letra y verifica | `.github\agents\programador.agent.md` |
-| **GitMaster** | abre la rama, la cierra y la fusiona. Único que toca git | `.github\agents\gitmaster.agent.md` |
 
-Ninguno hace el trabajo de otro. Y la separación que más importa: **el que decide que algo está
-hecho no es el que lo pone en `develop`**. Si se juntan, desaparece la única comprobación que hay
-entre «creo que está bien» y «está en la rama buena».
+Ninguno hace el trabajo de otro, y el programador **no toca git nunca**. La separación que de verdad
+protege es esa: un contexto limpio que sólo ejecuta una ficha no racionaliza ni «mejora de paso».
+
+Que el analista pueda comitear **no es un permiso, es una orden**: sin «comenzamos», «terminamos» o
+«comitea» en ese mismo turno, no ejecuta nada que empiece por `git`. Lo que impide que se cuele un
+cambio a `develop` no es el reparto de papeles sino la tríada y que tú pruebes el resultado.
 
 ## Las cuatro ruedas: agente, modelo, modo y permisos
 
 - **Agente** — el papel. El agente elegido **es** el papel.
-- **Modelo** — lento para el analista, rápido para el programador y el GitMaster. El GitMaster no
-  razona: ejecuta y mira códigos de salida. Un modelo de razonamiento ahí **improvisará** cuando un
-  merge dé conflicto.
-- **Modo** — `Interactivo` + `Permitir todo` para los tres. Lo que protege no es el permiso, es el
-  reparto de papeles y la revisión del diff.
-- **Permisos** — lo importante: **negar `git*`** en las reglas de auto-aprobación del terminal,
-  dejando `dotnet*` y `powershell*`. Así el analista y el programador no pueden lanzar git ni
-  queriendo, y el GitMaster sí pregunta.
+- **Modelo** — lento para el analista, rápido para el programador. El programador no razona: aplica
+  una ficha y mira códigos de salida.
+- **Modo** — `Interactivo` para los dos. Lo que protege no es el permiso, es la ficha y la revisión
+  del diff.
+- **Permisos** — `dotnet*` y `powershell*` auto-aprobados para no interrumpir cada dos minutos; `git*`
+  **siempre pregunta**. No se niega —el analista lo necesita cuando se lo ordenan— pero cada comando
+  de git pasa por tu confirmación, y esa pregunta es la puerta.
 
-Los permisos **no son una barrera, son un aviso**: la regla «git es del GitMaster» vive en
-`.github\copilot-instructions.md`, que es texto, y el selector no la conoce. Por eso la negación en
-el IDE es lo que la hace real. Si un día el agente consigue ejecutar git, el turno está mal: se para
-y se reporta.
+Los permisos **no son una barrera, son un aviso**: la regla «git sólo con orden» vive en
+`.github\copilot-instructions.md`, que es texto, y el selector no la conoce. Si un día el agente
+comitea sin que se lo hayas pedido, el turno está mal: se para y se reporta.
 
 ## El ciclo, paso a paso
 
 ### 0. Abrir la rama
 
-Agente **GitMaster**. Se le saluda o se le dice «comenzamos»: mira dónde estás y pregunta lo que toca
-según el estado (el menú completo está en `.github\agents\gitmaster.agent.md`). Con tipo, número y
-nombre corto crea `<tipo>/<TAREA>_<NombreCorto>` desde `develop` actualizado y la sube vacía, como
-copia de seguridad.
+Agente **Analista**, con la palabra **«comenzamos»**. Mira dónde estás y pregunta lo que toca según
+el estado (el menú completo está en `.github\agents\analista.agent.md`, «El ciclo de git»). Con
+tipo, número y nombre corto crea `<tipo>/<TAREA>_<NombreCorto>` desde `develop` actualizado y la sube
+vacía, como copia de seguridad.
 
 **Tipos:** `feature/` (funcionalidad nueva **y refactorización**), `hotfix/` (corrección urgente) y
 `release/` (congelar una versión; no se propone hasta que haya versiones). **`master` no se toca.**
@@ -92,7 +92,7 @@ El analista mira el diff por radio de daño y archiva la subtarea: mueve el fich
 
 ### 6. Cerrar la rama
 
-Agente **GitMaster**, que ejecuta en este orden:
+Agente **Analista**, con la palabra **«terminamos»**, que ejecuta en este orden:
 
 ```
 tríada · imprime la tabla del plan · fetch · merge origin/develop en la rama
@@ -107,10 +107,10 @@ de vez en cuando y deja la llamada sin respuesta: con un comando suelto se ve en
 una cadena no se sabe dónde se quedó. Si una llamada no vuelve, el paso **no** se ha ejecutado: se
 relee `tools\estado.ps1` y se relanza sólo ese comando. Un atasco así no es un fallo de git.
 
-**El conflicto se sufre en la rama, nunca en `develop`.** El GitMaster **no resuelve, no aborta y no
-comitea**: escribe los ficheros en «Conflictos de GIT» del plan (`ours` = la rama, `theirs` =
-`develop`) y para. El analista arregla y verifica; entonces el GitMaster hace `git add` +
-`git commit --no-edit` y sigue.
+**El conflicto se sufre en la rama, nunca en `develop`.** Si el merge choca, el analista escribe los
+ficheros en «Conflictos de GIT» del plan (`ours` = la rama, `theirs` = `develop`), lo resuelve,
+verifica y sólo entonces hace `git add` + `git commit --no-edit`. **Nunca aborta por iniciativa
+propia**: eso tira el trabajo de la fusión.
 
 **`--no-ff` no es adorno**: sin él, si `develop` no se ha movido, la rama desaparece del dibujo y
 parece que esos commits se hicieron en `develop`.
@@ -125,14 +125,14 @@ El turno del analista termina con dos cestos, las dos únicas preguntas que hay 
 1. **Lo que encontré y apliqué** — una línea por subtarea.
 2. **Lo que encontré y dejo al programador** — una línea por subtarea, con la ruta de la ficha.
 
-Debajo, la salida de `tools\estado.ps1`. Sin razonamiento repetido y sin mensaje de commit: no es
-suyo.
+Debajo, la salida de `tools\estado.ps1`. Sin razonamiento repetido y sin mensaje de commit: no hay
+commit hasta que digas «terminamos» o «comitea».
 
 ## El plan no es del proyecto
 
 Un plan troncal para toda la aplicación obliga a que cada rama lo edite, y entonces **cada merge
 choca en ese fichero**. Por eso el plan es de la tarea, vive dentro de la rama y se borra al
-cerrarla. Lo que sobrevive son las subtareas archivadas y la tabla que el GitMaster imprime antes de
+cerrarla. Lo que sobrevive son las subtareas archivadas y la tabla que el analista imprime antes de
 borrar: eso es lo que se copia a Jira o a la herramienta que pida el cliente.
 
 ## Cómo encuentra el programador su subtarea
@@ -149,8 +149,9 @@ y para: las demás son otra tanda.
 
 ## Reglas de convivencia
 
-- **El permiso de git no se hereda porque no existe.** Analista y programador no lo tienen nunca; el
-  GitMaster lo tiene siempre, pero sólo actúa con «comenzamos» y «terminamos».
+- **Git sólo con orden.** El programador no lo toca nunca; el analista, sólo con «comenzamos»,
+  «terminamos» o «comitea» en ese mismo turno. Para mirar el estado está `tools\estado.ps1`, que no
+  necesita permiso.
 - **Un commit por tarea.** Sin puntos de guardado intermedios: la rama es la unidad y el historial lo
   dice con el commit de fusión.
 - **La carpeta es el estado.** Una subtarea abierta se ejecuta; una archivada, no.
@@ -160,8 +161,7 @@ y para: las demás son otra tanda.
 ## Lo que nunca se delega
 
 - Decidir si algo está bien: lo prueba el usuario.
-- Resolver un conflicto de merge: lo hace el analista, no el GitMaster.
-- Commitear sin que el usuario diga «terminamos».
+- Commitear sin que el usuario diga «terminamos» o «comitea».
 - Tocar `master`.
 
 ## Frases que evitan el 80 % de los problemas
@@ -184,5 +184,5 @@ Visual Studio solo inyecta `.github\copilot-instructions.md` si está activada l
 **Tools > Options > All Settings > GitHub > Copilot > Copilot Chat > "Enable custom instructions to
 be loaded from .github/copilot-instructions.md files and added to requests"**.
 
-Los tres agentes viven en `.github\agents\` y el chat los lista en el **selector de agente**. Si no
+Los dos agentes viven en `.github\agents\` y el chat los lista en el **selector de agente**. Si no
 salen, hay que reiniciar la ventana del chat para que relea la carpeta.

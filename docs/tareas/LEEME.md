@@ -41,5 +41,5 @@ añade las archivadas. Termina diciendo cuál es la siguiente.
 ## Quién mueve los ficheros
 
 El **analista**, con `Move-Item`, cuando la subtarea está verificada y su fila del plan rellena. El
-**programador** no mueve nada. El **GitMaster** no toca esta carpeta salvo para borrar el plan al
-cerrar la rama.
+**programador** no mueve nada. El **analista** no toca esta carpeta con git salvo para borrar el plan
+al cerrar la rama, y eso también con orden.

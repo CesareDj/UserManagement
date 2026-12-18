@@ -64,7 +64,7 @@ Siempre en este orden, y siempre lo llano primero:
 3. **Dónde** — fichero, método y líneas.
 4. **El cambio** — código de antes y de después, **sólo las líneas que cambian**.
 5. **Verificación** — comandos y resultado esperado.
-6. **Deshacer** — cómo volver atrás, como orden para el GitMaster.
+6. **Deshacer** — cómo volver atrás. Es un comando de git: lo ejecuta el analista, con orden.
 
 ## Reglas de escritura
 
@@ -97,7 +97,7 @@ Siempre en este orden, y siempre lo llano primero:
 **Dónde**: `ruta\al\fichero.cs`, método `NombreDelMetodo`, líneas 40-52.
 **Toca**: 1 fichero.
 **Riesgo**: bajo / medio / alto.
-**Deshacer**: pedir al GitMaster `git checkout -- ruta\al\fichero.cs`
+**Deshacer**: `git checkout -- ruta\al\fichero.cs` (lo ejecuta el analista, con orden)
 
 ## El cambio
 
@@ -143,7 +143,7 @@ una solución alternativa.
 **Dónde**: `Servicios\FormateadorDeNombres.cs`, método `Unir`, líneas 22-29.
 **Toca**: 1 fichero.
 **Riesgo**: bajo.
-**Deshacer**: pedir al GitMaster `git checkout -- Servicios\FormateadorDeNombres.cs`
+**Deshacer**: `git checkout -- Servicios\FormateadorDeNombres.cs` (lo ejecuta el analista, con orden)
 
 ## El cambio
 

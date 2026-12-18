@@ -58,7 +58,7 @@ $planes = @(Get-ChildItem -LiteralPath $tareasPath -Filter 'Plan_*.md' -File | S
 if ($planes.Count -eq 0) {
 	Write-Host ''
 	Write-Host 'No hay ninguna tarea abierta: falta el plan (docs\tareas\Plan_<TAREA>.md).' -ForegroundColor Yellow
-	Write-Host 'La rama la abre el GitMaster; el plan y las subtareas los escribe el analista.'
+	Write-Host 'La rama la abre el analista, con orden del usuario; el plan y las subtareas también los escribe él.'
 	exit 0
 }
 

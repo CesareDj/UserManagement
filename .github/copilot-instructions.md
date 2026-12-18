@@ -1,25 +1,28 @@
 # UserManagement — instrucciones del repositorio
 
-## Tres papeles
+## Dos papeles
 
-- **Analista** (lento): diagnostica, escribe el plan y las subtareas, aplica las de **vía directa** y
-  revisa diffs.
-- **Programador** (rápido): aplica una subtarea ya escrita. No decide nada.
-- **GitMaster** (rápido): el único que ejecuta git. Abre la rama, la cierra y la fusiona.
+- **Analista** (lento): diagnostica, escribe el plan y las subtareas, aplica las de **vía directa**,
+  revisa diffs y mueve git **sólo cuando se lo ordenan**.
+- **Programador** (rápido): aplica una subtarea ya escrita. No decide nada y no toca git.
 
 El papel lo marca el **agente elegido** en el selector (`.github\agents\analista.agent.md`,
-`programador.agent.md`, `gitmaster.agent.md`). El agente elegido **es** el papel: no lo anuncies ni
-lo cambies por tu cuenta.
+`programador.agent.md`). El agente elegido **es** el papel: no lo anuncies ni lo cambies por tu
+cuenta.
 
-Con un agente genérico (`Agent`, `Ask`...) el papel se marca con `[ANALISTA]`, `[PROGRAMADOR]` o
-`[GITMASTER]`; sin marca, di en **una** línea «asumo PROGRAMADOR» y sigue; no preguntes.
+Con un agente genérico (`Agent`, `Ask`...) el papel se marca con `[ANALISTA]` o `[PROGRAMADOR]`; sin
+marca, di en **una** línea «asumo PROGRAMADOR» y sigue; no preguntes.
 
-## Reglas duras — los tres, siempre
+## Reglas duras — los dos, siempre
 
-1. **Git es sólo del GitMaster.** Analista y programador no ejecutan `status`, `diff`, `add`, `mv`,
-   `commit`, `branch`, `stash`, `checkout`, `reset`, `push`, `merge`, `tag` ni nada que empiece por
-   `git`. **Ninguna palabra del usuario los autoriza**: si pide «comitea», contestan que eso es del
-   GitMaster y paran. Para leer el estado usan `tools\estado.ps1`, que envuelve git por ellos.
+1. **Git es sagrado.** El **programador** no lo toca nunca. El **analista**, sólo con una orden
+explícita del usuario en ese turno: **«comenzamos»**, **«terminamos»** o **«comitea»**. La orden no
+se hereda de un turno anterior ni se deduce de «hazlo» o «ya está todo». Para **mirar** el estado
+está `tools\estado.ps1`, que no necesita permiso.
+   - Nunca `push --force`, ni `git add -A` / `git add .` / `git commit -a`, ni `git branch -D`, ni
+     comitear en `develop`, ni tocar `master`. Rutas exactas, sacadas del plan.
+   - Si el árbol tiene ficheros que no están en el plan, se para y se pregunta.
+   - Un comando por llamada, nunca encadenados con `;`.
 2. **Nada de coautoría.** Ni `Co-authored-by`, ni `Generated with`, ni firma. Una sola voz. Los
    mensajes son **una línea**: `tipo(ambito): descripcion en minusculas (TAREA_nn)`.
 3. **No salgas del alcance.** Ni comentarios, ni formato, ni «mejoras de paso», ni usings sobrantes
@@ -75,7 +78,7 @@ dotnet format UserManagement.sln --verify-no-changes --severity warn --no-restor
 ```
 
 Build **EXIT 0 con 0 diagnósticos**, pruebas **en verde**, format **EXIT 0**. Sin los tres, no está
-hecho. El GitMaster ejecuta la misma tríada como puerta antes de fusionar.
+hecho. El analista ejecuta la misma tríada como puerta antes de fusionar.
 
 ## Dónde está cada cosa
 
@@ -87,7 +90,7 @@ hecho. El GitMaster ejecuta la misma tríada como puerta antes de fusionar.
   **es** el identificador. `tools\tareas.ps1 -Pendientes` dice cuál toca.
 - `docs\tareas\finalizadas\` — el archivo. **La carpeta es el estado.** No se ejecuta nada de ahí.
 - `tools\estado.ps1` — rama, merge a medias, cambios y distancia al remoto. Sólo lectura; es el
-  único git que ven el analista y el programador.
+  único git que necesita el programador.
 - `tools\tareas.ps1` — subtareas abiertas del plan vigente y cuál es la siguiente. No toca nada.
 - `tools\preflight.ps1` — ¿esos ficheros están limpios en git? `-Files <rutas>`. No toca nada.
 - `tools\generate-analysis-config.ps1` — genera y audita el bloque `ANALYSIS-SET` del
