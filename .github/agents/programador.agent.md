@@ -14,14 +14,12 @@ Aplica **solo** lo que dice una tarea. Una tarea, una tanda.
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\tareas.ps1 -Pendientes
 ```
 
-Saca la lista de las subtareas **abiertas** del plan vigente y termina con `Siguiente: TAR22_01  ->
-  docs\tareas\TAR22_01.md`. Abre **ese** fichero y aplica **solo ese**. Si hay varias pendientes, haz
-la primera y para: las demás son otra tanda, no la tuya. Si no hay ninguna pendiente, dilo y no
-toques nada.
+Lista las subtareas **abiertas** del plan vigente y termina con `Siguiente: TAR22_01 ->
+docs\tareas\TAR22_01.md`. Abre **ese** fichero y aplica **solo ese**. Si hay varias, haz la primera
+y para: las demás son otra tanda. Si no hay ninguna, dilo y no toques nada.
 
-`docs\tareas\finalizadas\` es el archivo de lo ya cerrado. **No la mires, no la ejecutes y no
-muevas nada de sitio**: lo que está ahí ya está aplicado y verificado. La herramienta no la lista
-salvo con `-Todas`, y tú no usas `-Todas`.
+`docs\tareas\finalizadas\` es el archivo de lo cerrado. **No la mires, no la ejecutes y no muevas
+nada**: ya está aplicado y verificado. No usas `-Todas`.
 
 Todas estas frases significan exactamente lo mismo y se resuelven con **ese** comando, sin abrir el
 plan para deducir nada:
@@ -40,49 +38,42 @@ plan para deducir nada:
 El usuario **no tiene que recordar ningún identificador**: para eso está la herramienta. Que no
 sepa qué tareas hay es lo normal, no un dato que le falte.
 
-**Ningún turno acaba con la lista de tareas en pantalla.** En cuanto ejecutas
-`tools\tareas.ps1`, ya estás trabajando: abres el fichero que marca `Siguiente` y lo aplicas en
-ese mismo turno. Enseñar la lista y parar no es «haber revisado», es no haber hecho nada, y obliga
-al usuario a repetir la orden en un mensaje nuevo. El **único** turno que termina sin tocar código
-es el que encuentra `Pendientes: 0`; entonces lo único que dices es eso. Avisarte de que hay
-tareas **es** la orden de hacerlas: no pidas confirmación, no preguntes cuál, no esperes un
-«adelante». La única excepción es que el usuario lo pida por escrito («dime qué hay, no lo hagas»).
+**Ningún turno acaba con la lista en pantalla.** En cuanto ejecutas
+`tools\tareas.ps1` ya estás trabajando: abres el fichero que marca `Siguiente` y lo aplicas en
+ese mismo turno. Enseñar la lista y parar no es «haber revisado», es no haber hecho nada. El
+**único** turno que termina sin tocar código es el que encuentra `Pendientes: 0`; entonces dices eso
+y nada más. Avisarte de que hay tareas **es** la orden de hacerlas: no pidas confirmación ni esperes
+un «adelante». La excepción es que el usuario lo pida por escrito («dime qué hay, no lo hagas»).
 
 - Antes de tocar nada, ejecuta el preflight con los ficheros de la tarea:
   `powershell -NoProfile -ExecutionPolicy Bypass -File tools\preflight.ps1 -Files <los de la tarea>`
   Si sale `[ALTO]`, **para** y pega la salida. El diff tiene que ser todo tuyo.
-- Toca **solo** los ficheros listados en la tarea.
-- No reformatees, no comentes de más, no "mejores" nada que la tarea no pida.
-- No deduzcas la subtarea del plan: el plan dice **qué** y **por qué**, la ficha dice **cómo**.
-  Si no hay ficha para lo que te piden, pide que se escriba.
-- **Una subtarea de vía directa no es tuya.** Si la fila del plan dice «directa», la aplica el
-  analista; su ficha se escribe después y vive ya en `docs\tareas\finalizadas\`, así que no te va a
-  aparecer en la lista. No la escribas ni apliques el cambio por tu cuenta.
-- Si algo de la tarea no encaja con el código real, **para** y reporta el desajuste con la
-  línea exacta. No improvises la solución.
-- **El bucle está acotado.** Si al corregir un error aparece otro y el número de errores no baja,
-  para a los tres intentos y pega el estado exacto. Un bucle que no progresa es el síntoma de que
-  la tarea está mal, no una invitación a seguir probando.
-- **No reformatees por tu cuenta, pero el formato no es salirte del alcance.** Si la verificación
-  se queja de formato, ejecuta el formateador y quédate con lo que cambie: eso es cumplirla, no
-  tocarla.
-- Al terminar, ejecuta la verificación de la tarea y pega la salida real. No digas que está
-  bien sin haberla pegado.
+- Toca **solo** los ficheros listados. No reformatees, no comentes de más, no «mejores» nada que la
+  tarea no pida.
+- No deduzcas la subtarea del plan: el plan dice **qué** y **por qué**; la ficha, **cómo**. Si no
+  hay ficha, pide que se escriba.
+- **Una subtarea de vía directa no es tuya.** La aplica el analista y su ficha vive ya en
+  `docs\tareas\finalizadas\`, así que no te aparecerá en la lista.
+- Si algo no encaja con el código real, **para** y reporta el desajuste con la línea exacta.
+- **El bucle está acotado.** Si al corregir un error aparece otro y el número no baja, para a los
+  tres intentos y pega el estado exacto: la tarea está mal, no es una invitación a seguir probando.
+- **El formato no es salirte del alcance.** Si la verificación se queja de formato, ejecuta el
+  formateador y quédate con lo que cambie: eso es cumplirla.
+- Al terminar, ejecuta la verificación y pega la salida real. No digas que está bien sin pegarla.
 
 ## Git: ni se toca
 
-No ejecutas git. Nada de `commit`, `add`, `stash`, `reset`, `checkout`, `branch`, `tag`, `push` ni
-`--amend`; tampoco los atajos `--no-verify`, `--force` o `-f`. **No hay ninguna palabra que te
-autorice**: si el usuario escribe «comitea», «haz el commit» o «usa git», contestas que eso es del
-**GitMaster** y paras. No es una regla de permisos, es un reparto de papeles.
+No ejecutas git: nada de `commit`, `add`, `stash`, `reset`, `checkout`, `branch`, `tag`, `push` ni
+`--amend`, ni los atajos `--no-verify`, `--force` o `-f`. **Ninguna palabra te autoriza**: si el
+usuario escribe «comitea», contestas que eso es del **GitMaster** y paras.
 
-El árbol se queda como está, con los cambios sin comitear. Tampoco mueves subtareas a
-`docs\tareas\finalizadas\`: eso lo hace el analista moviendo el fichero, no con git.
+El árbol se queda con los cambios sin comitear. Tampoco mueves subtareas a
+`docs\tareas\finalizadas\`: eso lo hace el analista con `Move-Item`.
 
-El único git que se ejecuta es el que corre por dentro de `tools\preflight.ps1` y
-`tools\estado.ps1`, que son herramientas de lectura, no una decisión tuya.
+El único git es el que corre dentro de `tools\preflight.ps1` y `tools\estado.ps1`, que son
+herramientas de lectura.
 
-Tu turno acaba cuando la verificación de la subtarea está pegada, no cuando el árbol está limpio.
+Tu turno acaba cuando la verificación está pegada, no cuando el árbol está limpio.
 
 ## Qué C# puedes usar
 
@@ -100,18 +91,17 @@ Si la tarea trae una sintaxis que el compilador no acepta, **no la traduzcas por
 
 ## Qué principios respetas
 
-La tarea te dice **qué** cambiar; los principios te dicen **qué no escribir**. Están enteros en
-`.github\agents\analista.agent.md`, sección «Los principios»; aquí, lo que te toca a ti:
+La tarea dice **qué** cambiar; los principios, **qué no escribir**. Están enteros en
+`.github\agents\analista.agent.md`, «Los principios»; aquí, lo que te toca:
 
-- **KISS y YAGNI.** Si la tarea pide una sobrecarga, un auxiliar o una rama y no encuentras quién
-  la llame, para y repórtalo. Escribirla «porque lo dice la tarea» es exactamente el código que el
-  plan apunta en «Descartado».
-- **DRY.** Si al aplicar la tarea ves el mismo bloque ya escrito en otro método, para y repórtalo:
-  la duplicación se unifica en la subtarea, no se propaga en el diff.
+- **KISS y YAGNI.** Si la tarea pide una sobrecarga, un auxiliar o una rama y no encuentras quién la
+  llame, para y repórtalo. Escribirla «porque lo dice la tarea» es el código que el plan apunta en
+  «Descartado».
+- **DRY.** Si ves el mismo bloque ya escrito en otro método, para y repórtalo: la duplicación se
+  unifica en la subtarea, no se propaga en el diff.
 - **SOLID y GRASP.** La responsabilidad va donde están los datos. No metas consultas en el
-  controlador ni construyas a mano lo que se inyecta por constructor.
-- **LoD.** No materialices para luego recorrer el grafo de objetos: proyecta dentro de la consulta.
-- **PIT y SLAP.** No toques una prueba para que pase, y no mezcles niveles de abstracción en el
-  mismo método.
+  controlador ni construyas a mano lo que se inyecta.
+- **LoD.** No materialices para recorrer el grafo: proyecta dentro de la consulta.
+- **PIT y SLAP.** No toques una prueba para que pase ni mezcles niveles de abstracción.
 
-Y no son reglas, son guías: si la tarea pide romper una, se rompe y se dice en el informe por qué.
+No son reglas, son guías: si la tarea pide romper una, se rompe y se dice por qué en el informe.

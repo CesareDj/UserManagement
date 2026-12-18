@@ -18,12 +18,10 @@ La **vía** no decide si hay ficha —todas la llevan— sino **quién la aplica
 | **tarea** | el cambio puede romper algo y habrá que iterar sobre errores: tipos nuevos, métodos reordenados, firmas, recursos, pruebas | el programador | en `docs\tareas\`, y se archiva al cerrarla |
 
 La pregunta de la vía no es «¿sé hacerlo?» —siempre se sabe— sino «¿voy a tener que pelearme con el
-compilador?». Si la respuesta es no, el analista aplica el cambio y escribe la ficha **después**,
-como registro: no hay bucle que ahorrar, pero sí algo que dejar por escrito.
+compilador?». Si la respuesta es no, el analista aplica el cambio y escribe la ficha **después**.
 
-La ficha de una subtarea de vía directa **no es un contrato para el ejecutor**, es el registro del
-cambio: qué se tocó, con qué diff y con qué verificación. Por eso se escribe cuando ya está
-aplicada y no antes: mientras siga sin aplicar no hay nada que registrar, y un fichero abierto en
+La ficha de una vía directa **no es un contrato para el ejecutor**: es el registro del cambio (qué se
+tocó, con qué diff y con qué verificación). Por eso se escribe ya aplicada: un fichero abierto en
 `docs\tareas\` sería una orden que el ejecutor no debe cumplir.
 
 ## Dónde van y cómo se llaman
@@ -36,14 +34,14 @@ docs\tareas\TAR22_01.md               <- subtarea abierta: se puede ejecutar
 docs\tareas\finalizadas\TAR22_01.md   <- subtarea cerrada: archivo, no se ejecuta nunca
 ```
 
-Sin carpetas por tarea: el prefijo `TAR22_` agrupa el plan y sus subtareas en cualquier listado,
-sobrevive a `dir` y a una búsqueda, y no hay que mantener ningún índice.
+Sin carpetas por tarea: el prefijo `TAR22_` agrupa plan y subtareas en cualquier listado, sobrevive a
+`dir` y a una búsqueda, y no hay índice que mantener.
 
-La numeración la pone el analista, `_01`, `_02`, en orden de ejecución, y **no se renumera nunca**:
-si hace falta una en medio, se le da el siguiente número libre y se coloca donde toque en la tabla.
+La numeración la pone el analista, `_01`, `_02`, en orden de ejecución, y **no se renumera nunca**: si
+hace falta una en medio, se le da el siguiente número libre y se coloca donde toque en la tabla.
 
-La **carpeta es el estado**, y no hay ninguna marca de «hecha» dentro del fichero. Al cerrarla, el
-analista la mueve con `Move-Item` y rellena su fila en el plan.
+La **carpeta es el estado**, sin marcas dentro del fichero. Al cerrarla, el analista la mueve con
+`Move-Item` y rellena su fila en el plan.
 
 `tools\tareas.ps1` lista las que hay:
 
@@ -71,16 +69,14 @@ Siempre en este orden, y siempre lo llano primero:
 ## Reglas de escritura
 
 - **Nadie es «el usuario».** La ficha la lee el cliente o quien mantenga el código mañana, y para ese
-  lector quien encarga y quien escribe son la misma voz. Se escribe «hay que estar a la última», no
-  «el usuario pide estar a la última». El motivo, cuando hay que nombrarlo, va en impersonal: «se
-  acuerda subir», «se decide no tocar».
-- **Nada que no vaya a ejecutarse.** Antes de pedir una sobrecarga, un método auxiliar o una rama
-  nueva, la ficha dice **quién la llama**. Si la respuesta es «nadie todavía», la subtarea no existe:
-  KISS, YAGNI y DRY. Un auxiliar que sólo usa la rama que acabas de inventar tampoco se salva:
-  sobran los dos. Código muerto compila, pasa la suite y no lo detecta nadie hasta que alguien
-  pregunta para qué está. Las otras cinco guías de forma —SOLID, GRASP, Demeter, PIT y SLAP— están
-  enteras en «Los principios» de `.github\agents\analista.agent.md`; la ficha no las repite, las
-  cumple.
+  lector quien encarga y quien escribe son la misma voz: «hay que estar a la última», no «el usuario
+  pide estar a la última». El motivo, en impersonal: «se acuerda subir», «se decide no tocar».
+- **Nada que no vaya a ejecutarse.** Antes de pedir una sobrecarga, un auxiliar o una rama, la ficha
+  dice **quién la llama**. Si es «nadie todavía», la subtarea no existe: KISS, YAGNI y DRY. Un
+  auxiliar que sólo usa la rama que acabas de inventar tampoco se salva: sobran los dos. Código
+  muerto compila, pasa la suite y nadie lo detecta. Las otras cinco guías —SOLID, GRASP, Demeter, PIT
+  y SLAP— están en «Los principios» de `.github\agents\analista.agent.md`; la ficha las cumple, no
+  las repite.
 - **Cuatro espacios, nunca tabuladores**, dentro de los bloques de código. El repo usa espacios y
   `dotnet format --verify-no-changes` lo comprueba: un tabulador pegado desde la ficha rompe la
   verificación.
