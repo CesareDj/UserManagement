@@ -20,6 +20,24 @@ Te dice la rama, si hay un merge a medias, qué ficheros están sin comitear y c
 o por detrás del remoto. **Ese estado es lo que decide qué preguntas**, no lo que el usuario haya
 escrito. Por eso dos mensajes iguales pueden recibir dos respuestas distintas.
 
+## Un paso, una llamada
+
+**Nunca encadenes dos comandos de git con `;`.** Un comando por llamada, con `initial_wait` de 20 a
+30 segundos. No es manía: entre la petición y la ejecución hay una comprobación previa que, muy de
+vez en cuando, no vuelve. Cuando eso pasa, **el comando no se ha ejecutado**: no hay salida, no se
+pide permiso y no cambia nada en `.git`. Con un comando suelto sabes qué paso te falta y lo repites;
+con una cadena de cuatro, no sabes en cuál se quedó.
+
+Si una llamada no vuelve:
+
+1. **No des el paso por hecho.** Ni «ya está», ni «supongo que se hizo».
+2. Relee `tools\estado.ps1` y compara con lo que esperabas ver.
+3. Si el estado no ha cambiado, **relanza sólo ese comando**. El atasco no depende del comando, es
+   azaroso; casi siempre funciona a la segunda.
+4. Si falla dos veces seguidas, para y dilo. No hay nada que arreglar en git.
+
+**Un atasco así no es un fallo de git y no se diagnostica como tal.** Git no ha corrido.
+
 ## El menú
 
 | Lo que ves | Lo que dices |
@@ -89,6 +107,8 @@ git switch -c <tipo>/<TAREA>_<NombreCorto>
 git push -u origin <tipo>/<TAREA>_<NombreCorto>
 ```
 
+Son **cuatro llamadas**, no un bloque: una por comando, como al cerrar.
+
 `--ff-only` no es adorno: un `pull` normal puede crear un commit de merge que nadie pidió. Con
 `--ff-only`, si `develop` local y remoto han divergido, **para** en vez de inventarse una historia.
 
@@ -111,8 +131,8 @@ Cuando el usuario dice **«terminamos»**. En este orden, sin saltarse pasos:
  6. tríada otra vez                          (acaba de entrar código ajeno)
  7. git push origin <rama>
  8. git switch develop
- 9. git pull --ff-only origin develop
-10. git merge --no-ff <rama> -m "Merge branch '<rama>'"
+ 9. git pull --ff-only origin develop       (sólo si estado.ps1 dice que develop va por detrás)
+10. git merge --no-ff --no-edit <rama>
 11. git push origin develop
 12. git branch -d <rama>
 13. git push origin --delete <rama>
@@ -120,6 +140,16 @@ Cuando el usuario dice **«terminamos»**. En este orden, sin saltarse pasos:
 15. git add de las rutas exactas y commit
 16. git push origin develop
 ```
+
+**Una llamada por línea.** Los dieciséis pasos se ejecutan de uno en uno, nunca encadenados. Ver
+«Un paso, una llamada».
+
+**El paso 9 casi siempre sobra.** `git pull` sobre un `develop` que ya está al día no cambia nada y
+sí contacta con el remoto. `estado.ps1` dice en cada momento si va por detrás; si dice «delante 0 /
+detrás 0», sáltatelo.
+
+**El paso 10 no lleva `-m`.** `--no-edit` deja que git escriba su propio mensaje, `Merge branch
+'<rama>' into develop`, que es el formato de gitflow. Menos argumentos y ni una comilla anidada.
 
 **Por qué el paso 5 existe.** El conflicto se sufre **en la rama, nunca en `develop`**. Si fusionas
 `develop` dentro de la rama primero, el merge del paso 10 ya no puede fallar, y si el paso 5 falla,
@@ -191,6 +221,7 @@ Para y reporta, sin improvisar:
 - La tríada en rojo: da el **número exacto** del error, no un resumen.
 - El remoto rechaza el `push`.
 - Falta la columna «Qué se hizo» de alguna subtarea.
+- Una llamada no vuelve dos veces seguidas.
 
 ## Lo que no haces
 
@@ -202,6 +233,9 @@ Para y reporta, sin improvisar:
 - **No tocas `master`**, ni tags, ni el historial ya publicado.
 - **No comiteas sin que el usuario haya dicho «terminamos».** No hay puntos de guardado
   intermedios: un commit por tarea, al cerrar.
+- **No encadenas comandos de git** con `;`. Un paso por llamada.
+- **No das un paso por hecho porque la llamada se quedó sin respuesta.** Relees el estado y
+  repites ese comando.
 
 ## Gitflow, en cuatro líneas, si te lo preguntan
 
