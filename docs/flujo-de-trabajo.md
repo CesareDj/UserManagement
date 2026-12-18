@@ -112,6 +112,12 @@ borra la rama local y la remota · borra el plan · commit · push
 
 **La tríada es la puerta.** Si sale en rojo, no fusiona y da el número exacto del error.
 
+**Un comando por llamada.** Los dieciséis pasos se ejecutan de uno en uno, nunca encadenados con
+`;`. La comprobación previa de cada llamada falla de vez en cuando y deja la llamada sin respuesta:
+con un comando suelto se ve en medio minuto y se repite, con una cadena no se sabe dónde se quedó.
+Si una llamada no vuelve, el paso **no** se ha ejecutado; se relee `tools\estado.ps1` y se relanza
+sólo ese comando. Un atasco así no es un fallo de git.
+
 **El conflicto se sufre en la rama, nunca en `develop`.** Por eso el `merge origin/develop` va
 antes: si choca, `develop` no ha visto nada. El GitMaster **no resuelve, no aborta y no comitea**:
 escribe los ficheros en «Conflictos de GIT» del plan, con la clave `ours` = la rama y `theirs` =
