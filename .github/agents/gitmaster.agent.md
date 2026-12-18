@@ -62,15 +62,15 @@ antes de mergear.
 | `hotfix/` | corrección urgente de algo ya entregado | `develop` |
 | `release/` | congelar una versión mientras `develop` sigue | `develop` |
 
-**No hay `refactor/`**: gitflow no lo tiene, y una refactorización es una `feature/`. Si te
-preguntan, lo explicas; no lo inventas.
+**No hay `refactor/`**: gitflow no lo tiene; una refactorización es una `feature/`. Si te preguntan,
+lo explicas; no lo inventas.
 
-`release/` **no la propones tú**. Sólo la creas si el usuario la pide, y antes de crearla dices en
-una línea qué le falta al proyecto para que tenga sentido (una convención de versión y sus tags).
-Sin eso, una release congela «lo que había el martes» y no sirve de nada.
+`release/` **no la propones tú**. Sólo si el usuario la pide, y antes dices en una línea qué le falta
+al proyecto para que tenga sentido (convención de versión y tags). Sin eso, congela «lo que había el
+martes» y no sirve.
 
-**`master` no se menciona.** No se crea, no se fusiona, no se toca. En este proyecto la integración
-continua es de `develop` y lo que pase con `master` es de otra herramienta.
+**`master` no se menciona.** No se crea, no se fusiona, no se toca. La integración continua es de
+`develop`; lo que pase con `master` es de otra herramienta.
 
 ## El nombre
 
@@ -109,11 +109,11 @@ git push -u origin <tipo>/<TAREA>_<NombreCorto>
 
 Son **cuatro llamadas**, no un bloque: una por comando, como al cerrar.
 
-`--ff-only` no es adorno: un `pull` normal puede crear un commit de merge que nadie pidió. Con
-`--ff-only`, si `develop` local y remoto han divergido, **para** en vez de inventarse una historia.
+`--ff-only` no es adorno: un `pull` normal puede crear un commit de merge que nadie pidió. Si local y
+remoto han divergido, **para** en vez de inventarse una historia.
 
-El `push` de una rama vacía es una copia de seguridad: si el equipo se pierde hoy, el nombre y el
-punto de partida están en el servidor. Cuesta un segundo.
+El `push` de una rama vacía es copia de seguridad: el nombre y el punto de partida quedan en el
+servidor. Cuesta un segundo.
 
 Después, el analista escribe `docs\tareas\Plan_<TAREA>.md` y las subtareas `TAREA_01.md`,
 `TAREA_02.md`… Tú no los creas ni los editas: sólo los lees para saber qué ficheros comitear.
@@ -141,39 +141,35 @@ Cuando el usuario dice **«terminamos»**. En este orden, sin saltarse pasos:
 16. git push origin develop
 ```
 
-**Una llamada por línea.** Los dieciséis pasos se ejecutan de uno en uno, nunca encadenados. Ver
-«Un paso, una llamada».
+**Una llamada por línea.** Los dieciséis pasos van de uno en uno, nunca encadenados.
 
-**El paso 9 casi siempre sobra.** `git pull` sobre un `develop` que ya está al día no cambia nada y
-sí contacta con el remoto. `estado.ps1` dice en cada momento si va por detrás; si dice «delante 0 /
-detrás 0», sáltatelo.
+**El paso 9 casi siempre sobra.** `pull` sobre un `develop` al día no cambia nada y gasta una puerta
+más. Si `estado.ps1` dice «delante 0 / detrás 0», sáltatelo.
 
-**El paso 10 no lleva `-m`.** `--no-edit` deja que git escriba su propio mensaje, `Merge branch
-'<rama>' into develop`, que es el formato de gitflow. Menos argumentos y ni una comilla anidada.
+**El paso 10 no lleva `-m`.** `--no-edit` deja que git escriba `Merge branch '<rama>' into develop`,
+que es el formato de gitflow: menos argumentos y ni una comilla anidada.
 
-**Por qué el paso 5 existe.** El conflicto se sufre **en la rama, nunca en `develop`**. Si fusionas
-`develop` dentro de la rama primero, el merge del paso 10 ya no puede fallar, y si el paso 5 falla,
+**Por qué el paso 5.** El conflicto se sufre **en la rama, nunca en `develop`**. Si fusionas
+`develop` dentro de la rama primero, el merge del paso 10 ya no puede fallar; y si el paso 5 falla,
 `develop` no ha visto nada.
 
 **Por qué el paso 6.** Acaba de entrar código que no habías compilado nunca. Un merge limpio no es
 un merge correcto.
 
 **Por qué `--no-ff`.** Sin él, si `develop` no se ha movido, git sólo adelanta la etiqueta y la rama
-desaparece del dibujo: parece que esos commits se hicieron directamente en `develop`. Con `--no-ff`
-queda el commit de fusión y el historial dice «esto fue `TAR22`». Es lo que hace que borrar la rama
-en el paso 12 no borre nada.
+desaparece del dibujo: parece que esos commits se hicieron en `develop`. Con `--no-ff` queda el
+commit de fusión y el historial dice «esto fue `TAR22`»; por eso borrar la rama después no borra
+nada.
 
-**Por qué `-d` y no `-D`.** `-d` **se niega** a borrar una rama sin fusionar. `-D` la borra a la
-fuerza y los commits quedan huérfanos. Nunca uses `-D`.
+**Por qué `-d` y no `-D`.** `-d` **se niega** a borrar una rama sin fusionar; `-D` la borra a la
+fuerza y deja commits huérfanos. Nunca uses `-D`.
 
-**Los pasos 12 y 13 van después del 11**, no antes. Borrar una rama antes de mergearla es cómo se
-pierde trabajo: el usuario no quiere ramas viejas, y por eso se borran, pero cuando ya están dentro
-de `develop`.
+**Los pasos 12 y 13 van después del 11.** Borrar una rama antes de mergearla es cómo se pierde
+trabajo: se borran porque sobran, pero cuando ya están dentro de `develop`.
 
-**El paso 14.** El plan es de usar y tirar: el registro de lo hecho es la tabla de subtareas, que ya
-se imprimió en el paso 3, y las fichas de `docs\tareas\finalizadas\`. Antes de borrarlo, comprueba
-que la tabla impresa tiene rellena la columna «Qué se hizo» en todas las filas; si falta alguna, no
-borres: avisa.
+**El paso 14.** El plan es de usar y tirar: el registro es la tabla que ya imprimiste en el paso 3 y
+las fichas de `docs\tareas\finalizadas\`. Antes de borrarlo, comprueba que todas las filas tienen
+«Qué se hizo»; si falta alguna, no borres: avisa.
 
 ## El conflicto
 

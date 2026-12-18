@@ -12,7 +12,7 @@ TAR22_02.md                 <- subtarea abierta
 finalizadas\TAR22_01.md     <- subtarea cerrada: archivo
 ```
 
-No hay ninguna marca de «hecha» dentro del fichero. Se mueve, y con eso cambia de estado.
+No hay marca de «hecha» dentro del fichero: se mueve, y con eso cambia de estado.
 
 - **La tarea** la pone el usuario, con su número y su título (`TAR22`, «pantalla de inicio»).
 - **El plan** lo escribe el analista al empezar: `Plan_TAR22.md`.
@@ -23,10 +23,9 @@ No hay ninguna marca de «hecha» dentro del fichero. Se mueve, y con eso cambia
 
 ## Qué hay aquí ahora
 
-Sólo `finalizadas\`, con el histórico del sistema anterior (`P1-nnn`). Es registro, no trabajo: no
-se ejecuta, no se renumera y no se toca.
-
-En cuanto se abra la primera tarea con rama, aparecerán aquí su plan y sus subtareas.
+Sólo `finalizadas\`, con el histórico del sistema anterior (`P1-nnn`). Es registro, no trabajo: no se
+ejecuta, no se renumera y no se toca. En cuanto se abra la primera tarea con rama, aparecerán aquí su
+plan y sus subtareas.
 
 ## Cómo se consulta
 

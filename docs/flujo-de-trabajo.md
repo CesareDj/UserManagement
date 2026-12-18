@@ -4,6 +4,8 @@ Un modelo **lento** (decide), uno **rápido** (escribe el código) y uno **rápi
 papel se elige con el **selector de agente** del chat y el modelo con el **selector de modelo**; no
 hace falta cambiar ficheros para probar combinaciones.
 
+Para llevar este esquema a otro proyecto, ver `docs\kit\LEEME.md`.
+
 ## Glosario, antes de seguir
 
 | Término | Qué es |
@@ -31,41 +33,29 @@ entre «creo que está bien» y «está en la rama buena».
 
 ## Las cuatro ruedas: agente, modelo, modo y permisos
 
-- **Agente** — el papel. Se elige en el selector; el agente elegido **es** el papel.
+- **Agente** — el papel. El agente elegido **es** el papel.
 - **Modelo** — lento para el analista, rápido para el programador y el GitMaster. El GitMaster no
-  razona: ejecuta comandos y mira códigos de salida. Un modelo de razonamiento ahí es peor que
-  inútil, porque cuando un merge dé conflicto **improvisará**.
+  razona: ejecuta y mira códigos de salida. Un modelo de razonamiento ahí **improvisará** cuando un
+  merge dé conflicto.
 - **Modo** — `Interactivo` + `Permitir todo` para los tres. Lo que protege no es el permiso, es el
   reparto de papeles y la revisión del diff.
-- **Permisos** — **aquí está el cambio importante.** Copilot pregunta antes de ejecutar herramientas
-  y se para, y con `git` eso es la mitad de las interrupciones. La solución no es contestar «sí»
-  cada vez: es **negar `git*`** en las reglas de auto-aprobación del terminal, dejando permitidos
-  `dotnet*` y `powershell*`. Con eso el analista y el programador **no pueden** lanzar git ni
-  queriendo — tendrían que pedir permiso, y su ficha les prohíbe pedirlo. El GitMaster sí pregunta,
-  y ahí contestas tú.
+- **Permisos** — lo importante: **negar `git*`** en las reglas de auto-aprobación del terminal,
+  dejando `dotnet*` y `powershell*`. Así el analista y el programador no pueden lanzar git ni
+  queriendo, y el GitMaster sí pregunta.
 
 Los permisos **no son una barrera, son un aviso**: la regla «git es del GitMaster» vive en
-`.github\copilot-instructions.md`, que es texto, y el selector de permisos no la conoce. Por eso la
-negación en el IDE es lo que la hace real. Si un día el agente consigue ejecutar git, el turno está
-mal: se para y se reporta.
+`.github\copilot-instructions.md`, que es texto, y el selector no la conoce. Por eso la negación en
+el IDE es lo que la hace real. Si un día el agente consigue ejecutar git, el turno está mal: se para
+y se reporta.
 
 ## El ciclo, paso a paso
 
 ### 0. Abrir la rama
 
-Agente **GitMaster**. Se le saluda o se le dice «comenzamos» y él mira dónde estás antes de
-proponer nada:
-
-| Lo que ve | Lo que pregunta |
-|---|---|
-| HEAD suelto | «No estás en ninguna rama. No toco nada» |
-| Merge a medias | «Hay un merge sin terminar. ¿Lo termino o lo aborto?» |
-| En `develop`, limpio | «¿Abrimos rama? Dame tipo, número de tarea y nombre corto» |
-| En `develop`, con cambios | «¿Me los llevo a una rama nueva?» (`switch -c` se los lleva) |
-| En rama, limpia o sucia | «¿Seguimos o cerramos?» |
-
-Con los tres datos crea `<tipo>/<TAREA>_<NombreCorto>` desde `develop` actualizado y la sube vacía,
-como copia de seguridad.
+Agente **GitMaster**. Se le saluda o se le dice «comenzamos»: mira dónde estás y pregunta lo que toca
+según el estado (el menú completo está en `.github\agents\gitmaster.agent.md`). Con tipo, número y
+nombre corto crea `<tipo>/<TAREA>_<NombreCorto>` desde `develop` actualizado y la sube vacía, como
+copia de seguridad.
 
 **Tipos:** `feature/` (funcionalidad nueva **y refactorización**), `hotfix/` (corrección urgente) y
 `release/` (congelar una versión; no se propone hasta que haya versiones). **`master` no se toca.**
@@ -112,35 +102,31 @@ borra la rama local y la remota · borra el plan · commit · push
 
 **La tríada es la puerta.** Si sale en rojo, no fusiona y da el número exacto del error.
 
-**Un comando por llamada.** Los dieciséis pasos se ejecutan de uno en uno, nunca encadenados con
-`;`. La comprobación previa de cada llamada falla de vez en cuando y deja la llamada sin respuesta:
-con un comando suelto se ve en medio minuto y se repite, con una cadena no se sabe dónde se quedó.
-Si una llamada no vuelve, el paso **no** se ha ejecutado; se relee `tools\estado.ps1` y se relanza
-sólo ese comando. Un atasco así no es un fallo de git.
+**Un comando por llamada**, nunca encadenados con `;`. La comprobación previa de cada llamada falla
+de vez en cuando y deja la llamada sin respuesta: con un comando suelto se ve en medio minuto, con
+una cadena no se sabe dónde se quedó. Si una llamada no vuelve, el paso **no** se ha ejecutado: se
+relee `tools\estado.ps1` y se relanza sólo ese comando. Un atasco así no es un fallo de git.
 
-**El conflicto se sufre en la rama, nunca en `develop`.** Por eso el `merge origin/develop` va
-antes: si choca, `develop` no ha visto nada. El GitMaster **no resuelve, no aborta y no comitea**:
-escribe los ficheros en «Conflictos de GIT» del plan, con la clave `ours` = la rama y `theirs` =
-`develop`, y para. El analista crea la subtarea siguiente, arregla el conflicto y verifica; entonces
-el GitMaster hace `git add` + `git commit --no-edit` y sigue.
+**El conflicto se sufre en la rama, nunca en `develop`.** El GitMaster **no resuelve, no aborta y no
+comitea**: escribe los ficheros en «Conflictos de GIT» del plan (`ours` = la rama, `theirs` =
+`develop`) y para. El analista arregla y verifica; entonces el GitMaster hace `git add` +
+`git commit --no-edit` y sigue.
 
-**`--no-ff` no es adorno.** Sin él, si `develop` no se ha movido, git sólo adelanta la etiqueta y la
-rama desaparece del dibujo: parece que esos commits se hicieron directamente en `develop`. Con
-`--no-ff` queda el commit de fusión, y por eso borrar la rama después no borra nada.
+**`--no-ff` no es adorno**: sin él, si `develop` no se ha movido, la rama desaparece del dibujo y
+parece que esos commits se hicieron en `develop`.
 
-**Borrar la rama va después del merge, siempre.** `git branch -d` (minúscula) se niega a borrar una
-rama sin fusionar; `-D` la borra a la fuerza y los commits quedan huérfanos.
+**Borrar la rama va después del merge.** `-d` se niega a borrar una rama sin fusionar; `-D` la borra
+a la fuerza y deja commits huérfanos.
 
-## El informe de cierre: dos cestos, siempre
+## El informe de cierre: dos cestos
 
-El turno del analista termina con dos cestos y nada más, porque son las dos únicas preguntas que el
-usuario tiene que contestar:
+El turno del analista termina con dos cestos, las dos únicas preguntas que hay que contestar:
 
 1. **Lo que encontré y apliqué** — una línea por subtarea.
 2. **Lo que encontré y dejo al programador** — una línea por subtarea, con la ruta de la ficha.
 
-Debajo, la salida de `tools\estado.ps1`. Sin razonamiento repetido: ya está en el plan. Sin mensaje
-de commit preparado: el commit no es suyo.
+Debajo, la salida de `tools\estado.ps1`. Sin razonamiento repetido y sin mensaje de commit: no es
+suyo.
 
 ## El plan no es del proyecto
 
@@ -155,19 +141,18 @@ borrar: eso es lo que se copia a Jira o a la herramienta que pida el cliente.
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\tareas.ps1 -Pendientes
 ```
 
-Saca las subtareas **abiertas** del plan vigente y termina con `Siguiente: TAR22_01  ->
+Lista las subtareas **abiertas** del plan vigente y termina con `Siguiente: TAR22_01 ->
 docs\tareas\TAR22_01.md`. Abre **ese** fichero y aplica **solo** ese. Si hay varias, hace la primera
 y para: las demás son otra tanda.
 
-`finalizadas\` no se mira, no se ejecuta y no se mueve: lo que está ahí ya está aplicado y
-verificado.
+`finalizadas\` no se mira, no se ejecuta y no se mueve: ya está aplicado y verificado.
 
 ## Reglas de convivencia
 
-- **El permiso de git no se hereda porque no existe.** El analista y el programador no lo tienen
-  nunca. El GitMaster lo tiene siempre, pero sólo actúa con «comenzamos» y «terminamos».
-- **Un commit por tarea.** No hay puntos de guardado intermedios: la rama es la unidad y el historial
-  lo dice con el commit de fusión.
+- **El permiso de git no se hereda porque no existe.** Analista y programador no lo tienen nunca; el
+  GitMaster lo tiene siempre, pero sólo actúa con «comenzamos» y «terminamos».
+- **Un commit por tarea.** Sin puntos de guardado intermedios: la rama es la unidad y el historial lo
+  dice con el commit de fusión.
 - **La carpeta es el estado.** Una subtarea abierta se ejecuta; una archivada, no.
 - **Un fichero de producción por subtarea.** Si hacen falta tres, son dos subtareas.
 - **Nadie cambia una prueba para que pase.**
