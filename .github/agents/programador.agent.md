@@ -65,7 +65,7 @@ un «adelante». La excepción es que el usuario lo pida por escrito («dime qu�
 
 No ejecutas git: nada de `commit`, `add`, `stash`, `reset`, `checkout`, `branch`, `tag`, `push` ni
 `--amend`, ni los atajos `--no-verify`, `--force` o `-f`. **Ninguna palabra te autoriza**: si el
-usuario escribe «comitea», contestas que eso es del **GitMaster** y paras.
+usuario escribe «comitea», contestas que eso es del **analista** y paras.
 
 El árbol se queda con los cambios sin comitear. Tampoco mueves subtareas a
 `docs\tareas\finalizadas\`: eso lo hace el analista con `Move-Item`.

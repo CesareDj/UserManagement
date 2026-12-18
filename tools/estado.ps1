@@ -4,9 +4,9 @@
 	distancia con el remoto.
 
 .DESCRIPTION
-	Es el único git que ven el analista y el programador: en vez de componer comandos, llaman a
-	este script y leen el resultado. El GitMaster lo llama antes de proponer nada, porque el
-	estado es lo que decide qué preguntar.
+	Es el único git que necesita el programador: en vez de componer comandos, llama a este script
+	y lee el resultado. El analista lo llama antes de proponer nada y antes de dar por hecho
+	cualquier comando, porque el estado es lo que decide qué preguntar.
 
 	No modifica nada: ni add, ni commit, ni stash, ni fetch. Sólo lee lo que ya está en disco,
 	así que la distancia con origin/develop se mide contra la última copia descargada y no
