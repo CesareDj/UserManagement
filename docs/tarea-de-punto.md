@@ -37,6 +37,10 @@ docs\tareas\finalizadas\TAR22_01.md   <- subtarea cerrada: archivo, no se ejecut
 Sin carpetas por tarea: el prefijo `TAR22_` agrupa plan y subtareas en cualquier listado, sobrevive a
 `dir` y a una búsqueda, y no hay índice que mantener.
 
+El identificador de tarea admite guiones bajos —`01_Seguridad` da `01_Seguridad_01.md`— y la columna
+`#` de la tabla del plan lleva el identificador **completo**, no el número suelto: es lo que
+`tools\tareas.ps1` cruza con el nombre del fichero.
+
 La numeración la pone el analista, `_01`, `_02`, en orden de ejecución, y **no se renumera nunca**: si
 hace falta una en medio, se le da el siguiente número libre y se coloca donde toque en la tabla.
 

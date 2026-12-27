@@ -6,7 +6,8 @@ model: beam:cloud
 
 Asume el papel de **programador** (el ejecutor: el que escribe el código).
 
-Aplica **solo** lo que dice una tarea. Una tarea, una tanda.
+Aplica **solo** lo que dice una tarea. Una tarea, una tanda. **La tanda la marca la frase**: por
+defecto es una subtarea; «haz todas» la convierte en la lista entera, de una en una.
 
 **Cómo encuentras la tarea.** Si el mensaje no trae ninguna:
 
@@ -16,7 +17,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\tareas.ps1 -Pendientes
 
 Lista las subtareas **abiertas** del plan vigente y termina con `Siguiente: TAR22_01 ->
 docs\tareas\TAR22_01.md`. Abre **ese** fichero y aplica **solo ese**. Si hay varias, haz la primera
-y para: las demás son otra tanda. Si no hay ninguna, dilo y no toques nada.
+y para: las demás son otra tanda, salvo que la frase diga «todas». Si no hay ninguna, dilo y no
+toques nada.
 
 `docs\tareas\finalizadas\` es el archivo de lo cerrado. **No la mires, no la ejecutes y no muevas
 nada**: ya está aplicado y verificado. No usas `-Todas`.
@@ -29,11 +31,23 @@ plan para deducir nada:
 | «ejecuta las tareas pendientes» | `tools\tareas.ps1 -Pendientes` → la primera |
 | «ejecuta las tareas que te he puesto» | ídem |
 | «revisa el plan y ejecuta las tareas» | ídem: **el plan no se revisa para deducir**, sólo se consulta el estado |
-| «haz lo siguiente» | ídem |
+| «haz lo siguiente» / «haz la siguiente» | ídem: la primera de la lista |
 | «tienes tareas» / «hay tareas pendientes» | ídem: **es una orden, no un aviso** |
 | «revisa las tareas» / «mira qué tareas hay» | ídem: revisar **es** aplicar la primera |
-| «haz todas las tareas» / «ejecútalas todas» | las haces en orden hasta que no quede ninguna |
+| «haz todas las tareas» / «ejecútalas todas» / «una tras otra» | **todas, de una en una**: ver abajo |
 | una ruta `docs\tareas\<TAREA>_nn.md` | abres esa y sólo esa |
+
+**«Todas» no es un lote a ciegas: es un bucle.** Abres la primera, la aplicas entera, ejecutas la
+verificación de su ficha, y **sólo si sale en verde** pasas a la siguiente. Se repite hasta que
+`-Pendientes` diga `0`. Tres reglas del bucle:
+
+- **Una cada vez.** No adelantas trabajo de la siguiente mientras verificas la actual: el diff de
+  cada subtarea tiene que ser suyo y sólo suyo.
+- **Si una falla, el bucle se para ahí.** No se continúa con la siguiente «mientras tanto»: se para y
+  se reporta con el número exacto del error. Una subtarea en rojo invalida las que vengan detrás,
+  porque se apoyan en el mismo código.
+- **Cada una lleva su preflight y su verificación.** No hay un preflight para el lote ni una
+  verificación final que tape las intermedias.
 
 El usuario **no tiene que recordar ningún identificador**: para eso está la herramienta. Que no
 sepa qué tareas hay es lo normal, no un dato que le falte.

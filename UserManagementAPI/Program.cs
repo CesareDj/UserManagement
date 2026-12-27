@@ -64,6 +64,11 @@ using (IServiceScope scope = app.Services.CreateScope())
 
 app.UseResponseCompression();
 
+if (!app.Environment.IsDevelopment())
+{
+    _ = app.UseHsts();
+}
+
 app.UseHttpsRedirection();
 
 app.UseAuthorization();

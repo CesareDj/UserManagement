@@ -47,6 +47,10 @@ public class UserManagementDbContext : DbContext
             {
                 entity.CreatedAt = currentTime;
                 entity.CreatedBy = "System";
+                entity.UpdatedAt = null;
+                entity.UpdatedBy = null;
+                entity.DeletedAt = null;
+                entity.DeletedBy = null;
             }
         }
 

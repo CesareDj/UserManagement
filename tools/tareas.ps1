@@ -67,7 +67,7 @@ $estados = @{}
 $titulos = @{}
 foreach ($plan in $planes) {
 	foreach ($linea in [System.IO.File]::ReadAllLines($plan.FullName)) {
-		if ($linea -notmatch '^\|\s*([A-Za-z0-9]+_\d+)\s*\|') { continue }
+		if ($linea -notmatch '^\|\s*([A-Za-z0-9]+(?:_[A-Za-z0-9]+)*_\d+)\s*\|') { continue }
 		$campos = $linea.Split('|')
 		if ($campos.Count -lt 6) { continue }
 		$id = $campos[1].Trim()
@@ -78,13 +78,13 @@ foreach ($plan in $planes) {
 }
 
 $abiertas = @(Get-ChildItem -LiteralPath $tareasPath -Filter '*.md' -File |
-	Where-Object { $_.Name -match '^[A-Za-z0-9]+_\d+\.md$' } |
+	Where-Object { $_.Name -match '^[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*_\d+\.md$' -and $_.Name -notlike 'Plan_*' } |
 	Sort-Object Name)
 
 $cerradas = @()
 if (Test-Path -LiteralPath $finalizadasPath) {
 	$cerradas = @(Get-ChildItem -LiteralPath $finalizadasPath -Filter '*.md' -File |
-		Where-Object { $_.Name -match '^[A-Za-z0-9]+_\d+\.md$' } |
+		Where-Object { $_.Name -match '^[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*_\d+\.md$' -and $_.Name -notlike 'Plan_*' } |
 		Sort-Object Name)
 }
 
