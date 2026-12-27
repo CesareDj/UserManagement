@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using UserManagementAPI.DTOs;
 using UserManagementAPI.Models;
@@ -6,6 +7,7 @@ using UserManagementAPI.Services;
 namespace UserManagementAPI.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("[controller]")]
 public class CompaniesController(ICompanyService companyService) : ControllerBase
 {

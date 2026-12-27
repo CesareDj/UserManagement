@@ -22,6 +22,7 @@ public class CountryService(UserManagementDbContext context) : ICountryService
     {
         return _context.Countries
             .AsNoTracking()
+            .Where(c => c.DeletedAt == null)
             .OrderBy(c => c.Id)
             .Select(ToResponse)
             .AsAsyncEnumerable();
@@ -31,7 +32,7 @@ public class CountryService(UserManagementDbContext context) : ICountryService
     {
         return await _context.Countries
             .AsNoTracking()
-            .Where(c => c.Id == id)
+            .Where(c => c.Id == id && c.DeletedAt == null)
             .Select(ToResponse)
             .FirstOrDefaultAsync().ConfigureAwait(false);
     }
@@ -55,7 +56,12 @@ public class CountryService(UserManagementDbContext context) : ICountryService
             throw new ArgumentException("Country ID is not valid.");
         }
 
-        Country? existingCountry = await _context.Countries.FindAsync(country.Id).ConfigureAwait(false) ?? throw new ArgumentException($"No country with ID {country.Id} exists.");
+        Country? existingCountry = await _context.Countries.FindAsync(country.Id).ConfigureAwait(false);
+
+        if (existingCountry == null || existingCountry.DeletedAt != null)
+        {
+            throw new ArgumentException($"No country with ID {country.Id} exists.");
+        }
 
         if (string.IsNullOrEmpty(country.Name) || existingCountry.Name == country.Name)
         {
@@ -87,7 +93,7 @@ public class CountryService(UserManagementDbContext context) : ICountryService
     {
         Country? country = await _context.Countries.FindAsync(id).ConfigureAwait(false);
 
-        if (country == null)
+        if (country == null || country.DeletedAt != null)
         {
             return null;
         }

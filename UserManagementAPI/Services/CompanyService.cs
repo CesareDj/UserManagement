@@ -22,6 +22,7 @@ public class CompanyService(UserManagementDbContext context) : ICompanyService
     {
         return _context.Companies
             .AsNoTracking()
+            .Where(c => c.DeletedAt == null)
             .OrderBy(c => c.Id)
             .Select(ToResponse)
             .AsAsyncEnumerable();
@@ -31,7 +32,7 @@ public class CompanyService(UserManagementDbContext context) : ICompanyService
     {
         return await _context.Companies
             .AsNoTracking()
-            .Where(c => c.Id == id)
+            .Where(c => c.Id == id && c.DeletedAt == null)
             .Select(ToResponse)
             .FirstOrDefaultAsync().ConfigureAwait(false);
     }
@@ -55,7 +56,12 @@ public class CompanyService(UserManagementDbContext context) : ICompanyService
             throw new ArgumentException("Company ID is not valid.");
         }
 
-        Company? existingCompany = await _context.Companies.FindAsync(company.Id).ConfigureAwait(false) ?? throw new ArgumentException($"No company with ID {company.Id} exists.");
+        Company? existingCompany = await _context.Companies.FindAsync(company.Id).ConfigureAwait(false);
+
+        if (existingCompany == null || existingCompany.DeletedAt != null)
+        {
+            throw new ArgumentException($"No company with ID {company.Id} exists.");
+        }
 
         if (string.IsNullOrEmpty(company.Name) || existingCompany.Name == company.Name)
         {
@@ -87,7 +93,7 @@ public class CompanyService(UserManagementDbContext context) : ICompanyService
     {
         Company? company = await _context.Companies.FindAsync(id).ConfigureAwait(false);
 
-        if (company == null)
+        if (company == null || company.DeletedAt != null)
         {
             return null;
         }

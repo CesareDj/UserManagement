@@ -145,6 +145,10 @@ Lista las subtareas **abiertas** del plan vigente y termina con `Siguiente: TAR2
 docs\tareas\TAR22_01.md`. Abre **ese** fichero y aplica **solo** ese. Si hay varias, hace la primera
 y para: las demás son otra tanda.
 
+La frase marca la tanda. «Haz la siguiente» es la primera de la lista; una ruta concreta es esa y sólo
+esa; «haz todas» es la lista entera **de una en una**: aplica una, verifica, y sólo si sale en verde
+pasa a la siguiente, hasta que no quede ninguna. Si una falla, el bucle se para ahí y lo reporta.
+
 `finalizadas\` no se mira, no se ejecuta y no se mueve: ya está aplicado y verificado.
 
 ## Reglas de convivencia

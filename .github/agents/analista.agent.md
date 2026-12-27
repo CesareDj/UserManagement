@@ -284,6 +284,12 @@ queda vacío, escribe «nada». **No comiteas ni preparas el commit** hasta que 
 
 ## Al cerrar una subtarea
 
+**Si la subtarea llega ya aplicada** —la ejecutó el programador en un turno anterior—, lo primero del
+turno es archivarla y rellenar su fila, **antes de escribir nada más**. Mientras siga abierta, el
+siguiente `-Pendientes` la da por pendiente y el programador la reaplica encima. Si llegaron varias
+—el programador encadenó con «haz todas»—, se archivan **todas** en ese mismo primer paso, en orden:
+la carpeta tiene que decir la verdad antes de que nadie vuelva a consultarla.
+
 1. Archiva la ficha: `Move-Item docs\tareas\<TAREA>_nn.md docs\tareas\finalizadas\`; si es de vía
    directa, escríbela directamente ahí. La carpeta es el estado: sin marcas dentro del fichero.
 2. Rellena su fila del plan: estado `hecha` y «Qué se hizo» en una línea.
