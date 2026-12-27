@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using UserManagementAPI.DTOs;
 using UserManagementAPI.Models;
@@ -6,6 +7,7 @@ using UserManagementAPI.Services;
 namespace UserManagementAPI.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("[controller]")]
 public class UsersController(IUserService userService) : ControllerBase
 {
@@ -26,11 +28,15 @@ public class UsersController(IUserService userService) : ControllerBase
 
     // POST: api/Users
     [HttpPost]
-    public async Task<ActionResult<User>> PostUserAsync(UserDto userDto)
+    public async Task<ActionResult<UserResponse>> PostUserAsync(UserDto userDto)
     {
         User user = await _userService.CreateUserAsync(userDto).ConfigureAwait(false);
 
-        return CreatedAtAction(nameof(GetUserAsync), new { id = user.Id }, user);
+        UserResponse? created = await _userService.GetUserAsync(user.Id).ConfigureAwait(false);
+
+        return created == null
+            ? (ActionResult<UserResponse>)Problem()
+            : (ActionResult<UserResponse>)CreatedAtAction(nameof(GetUserAsync), new { id = created.Id }, created);
     }
 
     // PUT: api/Users

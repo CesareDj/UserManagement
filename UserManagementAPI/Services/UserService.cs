@@ -28,6 +28,7 @@ public class UserService(UserManagementDbContext context) : IUserService
     {
         return _context.Users
             .AsNoTracking()
+            .Where(u => u.DeletedAt == null)
             .OrderBy(u => u.Id)
             .Select(ToResponse)
             .AsAsyncEnumerable();
@@ -37,7 +38,7 @@ public class UserService(UserManagementDbContext context) : IUserService
     {
         return await _context.Users
             .AsNoTracking()
-            .Where(u => u.Id == id)
+            .Where(u => u.Id == id && u.DeletedAt == null)
             .Select(ToResponse)
             .FirstOrDefaultAsync().ConfigureAwait(false);
     }
@@ -61,7 +62,7 @@ public class UserService(UserManagementDbContext context) : IUserService
         }
 
         Country? country = await _context.Countries
-            .FirstOrDefaultAsync(c => string.Equals(c.Name, userDto.Country, StringComparison.OrdinalIgnoreCase))
+            .FirstOrDefaultAsync(c => c.Name == userDto.Country)
             .ConfigureAwait(false);
 
         if (country == null)
@@ -71,7 +72,7 @@ public class UserService(UserManagementDbContext context) : IUserService
         }
 
         Company? company = await _context.Companies
-            .FirstOrDefaultAsync(c => string.Equals(c.Name, userDto.Company, StringComparison.OrdinalIgnoreCase))
+            .FirstOrDefaultAsync(c => c.Name == userDto.Company)
             .ConfigureAwait(false);
 
         if (company == null)
@@ -85,8 +86,8 @@ public class UserService(UserManagementDbContext context) : IUserService
             Email = userDto.Email!,
             First = userDto.First!,
             Last = userDto.Last!,
-            CountryId = country.Id,
-            CompanyId = company.Id
+            Country = country,
+            Company = company
         };
 
         _ = _context.Users.Add(user);
@@ -226,7 +227,13 @@ public class UserService(UserManagementDbContext context) : IUserService
             throw new ArgumentException("Email, First, Last, Country or Company cannot be null or empty.");
         }
 
-        User existingUser = await _context.Users.FindAsync(user.Id).ConfigureAwait(false) ?? throw new ArgumentException("User does not exist.");
+        User? existingUser = await _context.Users.FindAsync(user.Id).ConfigureAwait(false);
+
+        if (existingUser == null || existingUser.DeletedAt != null)
+        {
+            throw new ArgumentException("User does not exist.");
+        }
+
         Country? country = await _context.Countries.FindAsync(user.CountryId).ConfigureAwait(false);
         Company? company = await _context.Companies.FindAsync(user.CompanyId).ConfigureAwait(false);
 
@@ -250,7 +257,7 @@ public class UserService(UserManagementDbContext context) : IUserService
     {
         User? user = await _context.Users.FindAsync(id).ConfigureAwait(false);
 
-        if (user == null)
+        if (user == null || user.DeletedAt != null)
         {
             return null;
         }

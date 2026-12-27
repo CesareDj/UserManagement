@@ -22,18 +22,22 @@ cubre también lo que ocurre en el resto de middleware.
 El detalle de la excepción **no** se devuelve nunca al cliente; sólo se registra en el log. `Detail`
 queda a `null` en la respuesta.
 
+`CA1848` está en `error` en `.editorconfig`, así que el registro **no** puede usar
+`logger.LogError`/`logger.LogWarning` directos: la clase pasa a `sealed partial` y los mensajes se
+escriben como métodos `private static partial` con `[LoggerMessage]`, igual que ya hace
+`DatabaseInitializationService` (P1-15).
+
 ## Código
 
 `UserManagementAPI\Middleware\GlobalExceptionHandler.cs`, fichero nuevo:
 
 ```csharp
 using Microsoft.AspNetCore.Diagnostics;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace UserManagementAPI.Middleware;
 
-public sealed class GlobalExceptionHandler(
+public sealed partial class GlobalExceptionHandler(
 	IProblemDetailsService problemDetailsService,
 	ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {
@@ -50,11 +54,11 @@ public sealed class GlobalExceptionHandler(
 
 		if (statusCode == StatusCodes.Status500InternalServerError)
 		{
-			logger.LogError(exception, "Excepción no controlada en {Path}.", httpContext.Request.Path);
+			LogUnhandledException(logger, httpContext.Request.Path, exception);
 		}
 		else
 		{
-			logger.LogWarning(exception, "Petición rechazada en {Path}.", httpContext.Request.Path);
+			LogRejectedRequest(logger, httpContext.Request.Path, exception);
 		}
 
 		httpContext.Response.StatusCode = statusCode;
@@ -70,6 +74,12 @@ public sealed class GlobalExceptionHandler(
 			}
 		}).ConfigureAwait(false);
 	}
+
+	[LoggerMessage(EventId = 1, Level = LogLevel.Error, Message = "Excepción no controlada en {Path}.")]
+	private static partial void LogUnhandledException(ILogger logger, PathString path, Exception exception);
+
+	[LoggerMessage(EventId = 2, Level = LogLevel.Warning, Message = "Petición rechazada en {Path}.")]
+	private static partial void LogRejectedRequest(ILogger logger, PathString path, Exception exception);
 }
 ```
 

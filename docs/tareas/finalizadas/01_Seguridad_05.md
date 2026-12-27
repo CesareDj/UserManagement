@@ -22,9 +22,15 @@ explícito evita ese efecto y mantiene la proyección actual.
 Dos detalles:
 
 - Las lecturas añaden `DeletedAt == null` a la condición que ya tienen.
-- Las escrituras dejan de usar `FindAsync`, que **no** aplica filtros porque busca por clave
-  primaria, y pasan a `FirstOrDefaultAsync` con la condición. Así, actualizar o borrar algo ya
+- Las escrituras siguen usando `FindAsync` y comprueban `DeletedAt` después: si el registro está
+  borrado se trata como inexistente, igual que si no estuviera. Así, actualizar o borrar algo ya
   borrado responde «no existe» en vez de resucitarlo.
+
+Las escrituras **no** pueden pasar a `FirstOrDefaultAsync`, que era la idea inicial: los dobles de
+prueba (`Mock<DbSet<T>>` de Moq) sólo tienen *stub* de `FindAsync`, y cualquier consulta que salga por
+`IQueryable.Provider` lanza `NotSupportedException`. Cambiarlo rompía once pruebas por una limitación
+del doble, no por comportamiento. `FindAsync` más la comprobación explícita cumple la misma regla sin
+tocar las pruebas.
 
 `CreateUserAsync` y `CreateUsersAsync` no se tocan: comprobar el email contra los usuarios borrados
 es lo que permite dar de alta de nuevo a alguien que se fue.
@@ -85,23 +91,34 @@ Después:
 Después:
 
 ```csharp
-		User existingUser = await _context.Users
-			.FirstOrDefaultAsync(u => u.Id == user.Id && u.DeletedAt == null)
-			.ConfigureAwait(false) ?? throw new ArgumentException("User does not exist.");
+		User? existingUser = await _context.Users.FindAsync(user.Id).ConfigureAwait(false);
+
+		if (existingUser == null || existingUser.DeletedAt != null)
+		{
+			throw new ArgumentException("User does not exist.");
+		}
 ```
 
 `UserService.cs`, antes:
 
 ```csharp
 		User? user = await _context.Users.FindAsync(id).ConfigureAwait(false);
+
+		if (user == null)
+		{
+			return null;
+		}
 ```
 
 Después:
 
 ```csharp
-		User? user = await _context.Users
-			.FirstOrDefaultAsync(u => u.Id == id && u.DeletedAt == null)
-			.ConfigureAwait(false);
+		User? user = await _context.Users.FindAsync(id).ConfigureAwait(false);
+
+		if (user == null || user.DeletedAt != null)
+		{
+			return null;
+		}
 ```
 
 En `CountryService.cs` y `CompanyService.cs` el patrón es idéntico, cambiando `u` por `c` y
@@ -120,14 +137,20 @@ En `CountryService.cs` y `CompanyService.cs` el patrón es idéntico, cambiando 
 			.Where(c => c.Id == id && c.DeletedAt == null)
 
 // update
-		Country? existingCountry = await _context.Countries
-			.FirstOrDefaultAsync(c => c.Id == country.Id && c.DeletedAt == null)
-			.ConfigureAwait(false) ?? throw new ArgumentException($"No country with ID {country.Id} exists.");
+		Country? existingCountry = await _context.Countries.FindAsync(country.Id).ConfigureAwait(false);
+
+		if (existingCountry == null || existingCountry.DeletedAt != null)
+		{
+			throw new ArgumentException($"No country with ID {country.Id} exists.");
+		}
 
 // delete
-		Country? country = await _context.Countries
-			.FirstOrDefaultAsync(c => c.Id == id && c.DeletedAt == null)
-			.ConfigureAwait(false);
+		Country? country = await _context.Countries.FindAsync(id).ConfigureAwait(false);
+
+		if (country == null || country.DeletedAt != null)
+		{
+			return null;
+		}
 ```
 
 ## Verificación
